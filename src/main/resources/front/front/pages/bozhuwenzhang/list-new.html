@@ -467,9 +467,101 @@
     margin-left: 0;
   }
 }
+
+/* 顶部导航栏 */
+.top-navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 60px;
+  background: rgba(255,255,255,0.95);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 40px;
+}
+.nav-logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+}
+.nav-logo-icon {
+  width: 36px;
+  height: 36px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 14px;
+  font-weight: bold;
+}
+.nav-logo-text {
+  font-size: 18px;
+  font-weight: 700;
+  color: #1f2937;
+}
+.nav-menu {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+}
+.nav-link {
+  color: #4b5563;
+  text-decoration: none;
+  font-weight: 500;
+  font-size: 15px;
+  transition: color 0.3s ease;
+}
+.nav-link:hover, .nav-link.active {
+  color: #667eea;
+}
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.nav-btn-login {
+  padding: 8px 20px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  font-size: 14px;
+  font-weight: 500;
+  border: none;
+  border-radius: 20px;
+  cursor: pointer;
+  text-decoration: none;
+}
+.page-content {
+  padding-top: 80px;
+}
 </style>
 <body>
-  <div id="app" class="page-container">
+  <div id="app">
+    <!-- 顶部导航栏 -->
+    <nav class="top-navbar">
+      <a href="../home/home-new.html" class="nav-logo">
+        <div class="nav-logo-icon">CS</div>
+        <span class="nav-logo-text">计算机学习者平台</span>
+      </a>
+      <div class="nav-menu">
+        <a href="../home/home-new.html" class="nav-link">首页</a>
+        <a href="list-new.html" class="nav-link active">技术文章</a>
+        <a href="../qa/index-new.html" class="nav-link">问答社区</a>
+        <a href="../news/list-new.html" class="nav-link">公告通知</a>
+      </div>
+      <div class="nav-actions" id="navActions">
+        <a href="../login/login.html" class="nav-btn-login" id="loginBtn">登录</a>
+      </div>
+    </nav>
+
+    <div class="page-content page-container">
     <!-- 页面头部 -->
     <div class="page-header">
       <h1 class="page-title">📚 博主文章</h1>
@@ -528,19 +620,19 @@
           </span>
         </div>
         <div class="article-content">
-          <div class="article-title">{{ item.biaoti }}</div>
-          <div class="article-excerpt">{{ item.jianjie || '暂无简介，点击查看详情...' }}</div>
+          <div class="article-title">{{ item.wenzhangbiaoti }}</div>
+          <div class="article-excerpt">{{ item.jianshu || '暂无简介，点击查看详情...' }}</div>
           <div class="article-meta">
             <div class="article-author">
-              <img class="author-avatar" :src="item.bozhuTouxiang ? baseUrl + item.bozhuTouxiang : '../../img/default-avatar.png'" alt="">
+              <img class="author-avatar" :src="item.touxiang ? baseUrl + item.touxiang : '../../img/avator.png'" alt="">
               <div class="author-info">
-                <span class="author-name">{{ item.bozhuXingming || '匿名博主' }}</span>
+                <span class="author-name">{{ item.bozhuming || '匿名博主' }}</span>
                 <span class="article-date">{{ item.addtime ? item.addtime.substring(0, 10) : '' }}</span>
               </div>
             </div>
             <div class="article-stats">
-              <span><i class="layui-icon layui-icon-eye"></i> {{ item.thumbsupnum || 0 }}</span>
-              <span><i class="layui-icon layui-icon-praise"></i> {{ item.crazilynum || 0 }}</span>
+              <span><i class="layui-icon layui-icon-eye"></i> {{ item.clicknum || 0 }}</span>
+              <span><i class="layui-icon layui-icon-praise"></i> {{ item.thumbsupnum || 0 }}</span>
               <span><i class="layui-icon layui-icon-dialogue"></i> {{ item.discussCount || 0 }}</span>
             </div>
           </div>
@@ -642,7 +734,7 @@
           }
           
           if (this.searchKeyword) {
-            params.biaoti = this.searchKeyword;
+            params.wenzhangbiaoti = this.searchKeyword;
           }
           
           // 排序
@@ -653,7 +745,7 @@
             params.sort = 'thumbsupnum';
             params.order = 'desc';
           } else if (this.sortType === 'like') {
-            params.sort = 'crazilynum';
+            params.sort = 'thumbsupnum';
             params.order = 'desc';
           }
           
@@ -687,10 +779,12 @@
           window.scrollTo({ top: 0, behavior: 'smooth' });
         },
         toDetail(item) {
-          window.location.href = 'detail.html?id=' + item.id;
+          window.location.href = 'detail-new.html?id=' + item.id;
         }
       }
     });
   </script>
+  </div><!-- 关闭 page-content -->
+  </div><!-- 关闭 app -->
 </body>
 </html>
