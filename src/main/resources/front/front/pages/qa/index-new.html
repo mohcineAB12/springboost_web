@@ -1,0 +1,928 @@
+<!-- 现代化问答社区首页 - AI进修者平台 -->
+<!DOCTYPE html>
+<html>
+<head lang="en">
+<meta charset="utf-8">
+<title>问答社区</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<link rel="stylesheet" href="../../layui/css/layui.css">
+<link rel="stylesheet" href="../../css/modern-theme.css">
+<script src="../../xznstatic/js/jquery-1.11.3.min.js"></script>
+</head>
+<style>
+.page-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 30px 20px;
+}
+
+/* 页面头部 */
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 30px;
+}
+
+.page-title-section {
+  flex: 1;
+}
+
+.page-title {
+  font-size: 32px;
+  font-weight: 700;
+  color: #1f2937;
+  margin-bottom: 8px;
+}
+
+.page-desc {
+  font-size: 16px;
+  color: #6b7280;
+}
+
+.ask-btn {
+  padding: 14px 32px;
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  color: white;
+  border: none;
+  border-radius: 30px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+}
+
+.ask-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 25px rgba(99, 102, 241, 0.4);
+}
+
+/* 统计卡片 */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+  margin-bottom: 30px;
+}
+
+.stat-card {
+  background: white;
+  border-radius: 16px;
+  padding: 24px;
+  text-align: center;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+  transition: all 0.3s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+}
+
+.stat-icon {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 16px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  color: white;
+}
+
+.stat-icon.purple { background: linear-gradient(135deg, #6366f1, #8b5cf6); }
+.stat-icon.green { background: linear-gradient(135deg, #10b981, #34d399); }
+.stat-icon.orange { background: linear-gradient(135deg, #f59e0b, #fbbf24); }
+.stat-icon.blue { background: linear-gradient(135deg, #3b82f6, #60a5fa); }
+
+.stat-value {
+  font-size: 28px;
+  font-weight: 700;
+  color: #1f2937;
+  margin-bottom: 4px;
+}
+
+.stat-label {
+  font-size: 13px;
+  color: #6b7280;
+}
+
+/* 主内容区 */
+.main-content {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: 30px;
+}
+
+/* 筛选标签 */
+.filter-tabs {
+  display: flex;
+  gap: 8px;
+  background: white;
+  padding: 16px 20px;
+  border-radius: 16px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+  flex-wrap: wrap;
+}
+
+.filter-tab {
+  padding: 10px 20px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #6b7280;
+  background: #f3f4f6;
+  border: none;
+  border-radius: 25px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.filter-tab:hover {
+  color: #1f2937;
+  background: #e5e7eb;
+}
+
+.filter-tab.active {
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  color: white;
+}
+
+/* 问题列表 */
+.question-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.question-card {
+  background: white;
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+  transition: all 0.3s ease;
+  border-left: 4px solid transparent;
+  cursor: pointer;
+}
+
+.question-card:hover {
+  box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+  border-left-color: #6366f1;
+}
+
+.question-card.solved {
+  border-left-color: #10b981;
+}
+
+.question-card.hot {
+  border-left-color: #f59e0b;
+}
+
+.question-header {
+  display: flex;
+  gap: 20px;
+}
+
+.question-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 70px;
+}
+
+.stat-box {
+  text-align: center;
+  padding: 10px;
+  background: #f9fafb;
+  border-radius: 10px;
+}
+
+.stat-box.highlight {
+  background: linear-gradient(135deg, #10b981, #34d399);
+  color: white;
+}
+
+.stat-box .num {
+  font-size: 18px;
+  font-weight: 700;
+  color: #1f2937;
+}
+
+.stat-box.highlight .num {
+  color: white;
+}
+
+.stat-box .text {
+  font-size: 11px;
+  color: #9ca3af;
+}
+
+.stat-box.highlight .text {
+  color: rgba(255,255,255,0.9);
+}
+
+.question-body {
+  flex: 1;
+}
+
+.question-badges {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.badge {
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 500;
+  border-radius: 20px;
+}
+
+.badge-solved {
+  background: rgba(16, 185, 129, 0.1);
+  color: #10b981;
+}
+
+.badge-hot {
+  background: rgba(245, 158, 11, 0.1);
+  color: #f59e0b;
+}
+
+.badge-bounty {
+  background: rgba(239, 68, 68, 0.1);
+  color: #ef4444;
+}
+
+.question-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #1f2937;
+  margin-bottom: 10px;
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.question-title:hover {
+  color: #6366f1;
+}
+
+.question-excerpt {
+  font-size: 14px;
+  color: #6b7280;
+  margin-bottom: 14px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.6;
+}
+
+.question-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.tag {
+  padding: 4px 12px;
+  background: #eef2ff;
+  color: #6366f1;
+  font-size: 12px;
+  border-radius: 20px;
+  transition: all 0.3s ease;
+}
+
+.tag:hover {
+  background: #6366f1;
+  color: white;
+}
+
+.question-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.question-author {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.author-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.author-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.author-name {
+  font-size: 13px;
+  font-weight: 500;
+  color: #1f2937;
+}
+
+.question-time {
+  font-size: 12px;
+  color: #9ca3af;
+}
+
+.question-actions {
+  display: flex;
+  gap: 16px;
+}
+
+.action-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  color: #9ca3af;
+}
+
+/* 侧边栏 */
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.sidebar-card {
+  background: white;
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+}
+
+.sidebar-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #1f2937;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* 搜索框 */
+.search-box {
+  display: flex;
+  gap: 10px;
+}
+
+.search-input {
+  flex: 1;
+  padding: 12px 16px;
+  border: 2px solid #e5e7eb;
+  border-radius: 12px;
+  font-size: 14px;
+  outline: none;
+  transition: all 0.3s ease;
+}
+
+.search-input:focus {
+  border-color: #6366f1;
+}
+
+.search-btn {
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  color: white;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+/* 热门标签 */
+.hot-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.hot-tag {
+  padding: 8px 14px;
+  background: #f3f4f6;
+  color: #4b5563;
+  font-size: 13px;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border: none;
+}
+
+.hot-tag:hover {
+  background: #6366f1;
+  color: white;
+}
+
+/* 排行榜 */
+.rank-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.rank-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.rank-num {
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 6px;
+}
+
+.rank-num.top1 { background: linear-gradient(135deg, #fbbf24, #f59e0b); color: white; }
+.rank-num.top2 { background: linear-gradient(135deg, #9ca3af, #6b7280); color: white; }
+.rank-num.top3 { background: linear-gradient(135deg, #cd7f32, #b8860b); color: white; }
+.rank-num.normal { background: #f3f4f6; color: #6b7280; }
+
+.rank-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.rank-info {
+  flex: 1;
+}
+
+.rank-name {
+  font-size: 14px;
+  font-weight: 500;
+  color: #1f2937;
+}
+
+.rank-score {
+  font-size: 12px;
+  color: #9ca3af;
+}
+
+/* 分页 */
+.pagination-wrapper {
+  display: flex;
+  justify-content: center;
+  margin-top: 30px;
+}
+
+/* 响应式 */
+@media (max-width: 1024px) {
+  .main-content {
+    grid-template-columns: 1fr;
+  }
+  
+  .stats-row {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  
+  .sidebar {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .page-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+  }
+  
+  .stats-row {
+    grid-template-columns: 1fr 1fr;
+  }
+  
+  .sidebar {
+    grid-template-columns: 1fr;
+  }
+  
+  .question-header {
+    flex-direction: column;
+  }
+  
+  .question-stats {
+    flex-direction: row;
+    gap: 12px;
+  }
+}
+</style>
+<body>
+  <div id="app" class="page-container">
+    <!-- 页面头部 -->
+    <div class="page-header">
+      <div class="page-title-section">
+        <h1 class="page-title">❓ 问答社区</h1>
+        <p class="page-desc">有问题？来这里寻找答案，或帮助他人解答疑惑</p>
+      </div>
+      <a href="ask.html" class="ask-btn">
+        <i class="layui-icon layui-icon-edit"></i> 提问
+      </a>
+    </div>
+
+    <!-- 统计卡片 -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-icon purple">
+          <i class="layui-icon layui-icon-help"></i>
+        </div>
+        <div class="stat-value">{{ totalQuestions }}</div>
+        <div class="stat-label">问题总数</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon green">
+          <i class="layui-icon layui-icon-ok-circle"></i>
+        </div>
+        <div class="stat-value">{{ solvedCount }}</div>
+        <div class="stat-label">已解决</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon orange">
+          <i class="layui-icon layui-icon-dialogue"></i>
+        </div>
+        <div class="stat-value">{{ totalAnswers }}</div>
+        <div class="stat-label">回答数</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon blue">
+          <i class="layui-icon layui-icon-group"></i>
+        </div>
+        <div class="stat-value">{{ activeUsers }}</div>
+        <div class="stat-label">活跃用户</div>
+      </div>
+    </div>
+
+    <!-- 主内容区 -->
+    <div class="main-content">
+      <div class="main-left">
+        <!-- 筛选标签 -->
+        <div class="filter-tabs">
+          <button class="filter-tab" :class="{ active: currentFilter === 'latest' }" @click="filterBy('latest')">最新问题</button>
+          <button class="filter-tab" :class="{ active: currentFilter === 'hot' }" @click="filterBy('hot')">热门问题</button>
+          <button class="filter-tab" :class="{ active: currentFilter === 'unsolved' }" @click="filterBy('unsolved')">待解决</button>
+          <button class="filter-tab" :class="{ active: currentFilter === 'solved' }" @click="filterBy('solved')">已解决</button>
+          <button class="filter-tab" :class="{ active: currentFilter === 'bounty' }" @click="filterBy('bounty')">悬赏问题</button>
+        </div>
+
+        <!-- 问题列表 -->
+        <div class="question-list">
+          <div class="question-card" v-for="(item, index) in questionList" :key="index" 
+               :class="{ solved: item.status === 1, hot: item.viewCount > 100 }"
+               @click="toDetail(item)">
+            <div class="question-header">
+              <div class="question-stats">
+                <div class="stat-box" :class="{ highlight: item.answerCount > 0 }">
+                  <div class="num">{{ item.answerCount || 0 }}</div>
+                  <div class="text">回答</div>
+                </div>
+                <div class="stat-box">
+                  <div class="num">{{ item.voteCount || 0 }}</div>
+                  <div class="text">投票</div>
+                </div>
+              </div>
+              <div class="question-body">
+                <div class="question-badges">
+                  <span class="badge badge-solved" v-if="item.status === 1">✓ 已解决</span>
+                  <span class="badge badge-hot" v-if="item.viewCount > 100">🔥 热门</span>
+                  <span class="badge badge-bounty" v-if="item.bounty > 0">💰 悬赏 {{ item.bounty }}</span>
+                </div>
+                <div class="question-title">{{ item.title }}</div>
+                <div class="question-excerpt">{{ item.content }}</div>
+                <div class="question-tags">
+                  <span class="tag" v-for="tag in (Array.isArray(item.tags) ? item.tags : (item.tags || '').split(',')).slice(0,4)" :key="tag" v-if="tag">{{ tag }}</span>
+                </div>
+                <div class="question-footer">
+                  <div class="question-author">
+                    <img class="author-avatar" :src="item.userAvatar || '../../img/default-avatar.png'" alt="">
+                    <div class="author-info">
+                      <span class="author-name">{{ item.username || '匿名用户' }}</span>
+                      <span class="question-time">{{ item.addtime }}</span>
+                    </div>
+                  </div>
+                  <div class="question-actions">
+                    <span class="action-item"><i class="layui-icon layui-icon-eye"></i> {{ item.viewCount || 0 }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 示例数据 -->
+          <div class="question-card hot" v-if="questionList.length === 0" @click="toDetail({id: 1})">
+            <div class="question-header">
+              <div class="question-stats">
+                <div class="stat-box highlight">
+                  <div class="num">12</div>
+                  <div class="text">回答</div>
+                </div>
+                <div class="stat-box">
+                  <div class="num">45</div>
+                  <div class="text">投票</div>
+                </div>
+              </div>
+              <div class="question-body">
+                <div class="question-badges">
+                  <span class="badge badge-hot">🔥 热门</span>
+                </div>
+                <div class="question-title">如何系统地入门机器学习？有哪些推荐的学习路径和资源？</div>
+                <div class="question-excerpt">作为一名计算机专业的学生，想要系统地学习机器学习，希望大家能分享一些学习经验和推荐资源...</div>
+                <div class="question-tags">
+                  <span class="tag">机器学习</span>
+                  <span class="tag">入门</span>
+                  <span class="tag">学习资源</span>
+                </div>
+                <div class="question-footer">
+                  <div class="question-author">
+                    <img class="author-avatar" src="../../img/default-avatar.png" alt="">
+                    <div class="author-info">
+                      <span class="author-name">技术小白</span>
+                      <span class="question-time">2024-01-15 14:30</span>
+                    </div>
+                  </div>
+                  <div class="question-actions">
+                    <span class="action-item"><i class="layui-icon layui-icon-eye"></i> 1.2k</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 分页 -->
+        <div class="pagination-wrapper" v-if="totalPages > 1">
+          <div class="pagination">
+            <button class="page-btn" :class="{ disabled: currentPage === 1 }" @click="goPage(currentPage - 1)">
+              <i class="layui-icon layui-icon-left"></i>
+            </button>
+            <button class="page-btn" v-for="page in displayPages" :key="page" 
+                    :class="{ active: currentPage === page }"
+                    @click="goPage(page)">
+              {{ page }}
+            </button>
+            <button class="page-btn" :class="{ disabled: currentPage === totalPages }" @click="goPage(currentPage + 1)">
+              <i class="layui-icon layui-icon-right"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 侧边栏 -->
+      <div class="sidebar">
+        <!-- 搜索 -->
+        <div class="sidebar-card">
+          <div class="sidebar-title">🔍 搜索问题</div>
+          <div class="search-box">
+            <input type="text" class="search-input" v-model="searchKeyword" placeholder="输入关键词搜索..." @keyup.enter="search">
+            <button class="search-btn" @click="search">
+              <i class="layui-icon layui-icon-search"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- 热门标签 -->
+        <div class="sidebar-card">
+          <div class="sidebar-title">🏷️ 热门标签</div>
+          <div class="hot-tags">
+            <button class="hot-tag" v-for="(tag, index) in hotTags" :key="index" @click="filterByTag(tag)">{{ tag }}</button>
+            <!-- 默认标签 -->
+            <template v-if="hotTags.length === 0">
+              <button class="hot-tag">Python</button>
+              <button class="hot-tag">机器学习</button>
+              <button class="hot-tag">深度学习</button>
+              <button class="hot-tag">TensorFlow</button>
+              <button class="hot-tag">PyTorch</button>
+              <button class="hot-tag">NLP</button>
+              <button class="hot-tag">计算机视觉</button>
+              <button class="hot-tag">数据分析</button>
+            </template>
+          </div>
+        </div>
+
+        <!-- 回答排行 -->
+        <div class="sidebar-card">
+          <div class="sidebar-title">🏆 本周回答榜</div>
+          <div class="rank-list">
+            <div class="rank-item" v-for="(user, index) in topAnswerers" :key="index">
+              <span class="rank-num" :class="{ top1: index === 0, top2: index === 1, top3: index === 2, normal: index > 2 }">
+                {{ index + 1 }}
+              </span>
+              <img class="rank-avatar" :src="user.avatar || '../../img/default-avatar.png'" alt="">
+              <div class="rank-info">
+                <div class="rank-name">{{ user.name }}</div>
+                <div class="rank-score">{{ user.answerCount }} 回答 · {{ user.adoptCount }} 采纳</div>
+              </div>
+            </div>
+            <!-- 默认数据 -->
+            <template v-if="topAnswerers.length === 0">
+              <div class="rank-item">
+                <span class="rank-num top1">1</span>
+                <img class="rank-avatar" src="../../img/default-avatar.png" alt="">
+                <div class="rank-info">
+                  <div class="rank-name">技术大牛</div>
+                  <div class="rank-score">28 回答 · 15 采纳</div>
+                </div>
+              </div>
+              <div class="rank-item">
+                <span class="rank-num top2">2</span>
+                <img class="rank-avatar" src="../../img/default-avatar.png" alt="">
+                <div class="rank-info">
+                  <div class="rank-name">代码狂人</div>
+                  <div class="rank-score">22 回答 · 10 采纳</div>
+                </div>
+              </div>
+              <div class="rank-item">
+                <span class="rank-num top3">3</span>
+                <img class="rank-avatar" src="../../img/default-avatar.png" alt="">
+                <div class="rank-info">
+                  <div class="rank-name">学习达人</div>
+                  <div class="rank-score">18 回答 · 8 采纳</div>
+                </div>
+              </div>
+            </template>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../layui/layui.js"></script>
+  <script src="../../js/vue.js"></script>
+  <script src="../../js/config.js"></script>
+  <script src="../../js/utils.js"></script>
+  <script>
+    // 初始化 layui
+    layui.use(['layer'], function() {
+      console.log('layui loaded');
+    });
+    
+    var baseUrl = 'http://localhost:8080/springboot45y5d/';
+    
+    var vue = new Vue({
+      el: '#app',
+      data: {
+        baseUrl: baseUrl,
+        questionList: [],
+        hotTags: [],
+        topAnswerers: [],
+        searchKeyword: '',
+        currentFilter: 'latest',
+        currentPage: 1,
+        pageSize: 10,
+        totalCount: 0,
+        totalQuestions: 128,
+        solvedCount: 89,
+        totalAnswers: 456,
+        activeUsers: 56
+      },
+      computed: {
+        totalPages() {
+          return Math.ceil(this.totalCount / this.pageSize);
+        },
+        displayPages() {
+          var pages = [];
+          var start = Math.max(1, this.currentPage - 2);
+          var end = Math.min(this.totalPages, this.currentPage + 2);
+          for (var i = start; i <= end; i++) {
+            pages.push(i);
+          }
+          return pages;
+        }
+      },
+      created() {
+        this.loadQuestions();
+      },
+      methods: {
+        loadQuestions() {
+          var that = this;
+          // 使用模拟数据（后端问答接口待开发）
+          that.questionList = [
+            {
+              id: 1,
+              title: '如何理解JavaScript中的闭包？',
+              content: '学习JS的时候遇到了闭包的概念，感觉有点难理解，求大神详细解释一下闭包的原理和使用场景。',
+              tags: 'JavaScript,前端,闭包',
+              username: '前端小白',
+              userAvatar: '../../img/default-avatar.png',
+              answerCount: 5,
+              viewCount: 128,
+              voteCount: 23,
+              bounty: 0,
+              status: 1,
+              addtime: '2024-12-01'
+            },
+            {
+              id: 2,
+              title: 'Python和Java学哪个好？',
+              content: '大一新生，想学编程但不知道从哪门语言入手，Python和Java各有什么优缺点？',
+              tags: 'Python,Java,编程入门',
+              username: '编程萌新',
+              userAvatar: '../../img/default-avatar.png',
+              answerCount: 12,
+              viewCount: 356,
+              voteCount: 45,
+              bounty: 10,
+              status: 0,
+              addtime: '2024-12-02'
+            },
+            {
+              id: 3,
+              title: 'Spring Boot项目如何配置多数据源？',
+              content: '项目需要同时连接MySQL和PostgreSQL两个数据库，请问Spring Boot怎么配置多数据源？',
+              tags: 'Spring Boot,Java,数据库',
+              username: '后端开发者',
+              userAvatar: '../../img/default-avatar.png',
+              answerCount: 3,
+              viewCount: 89,
+              voteCount: 12,
+              bounty: 20,
+              status: 0,
+              addtime: '2024-12-03'
+            },
+            {
+              id: 4,
+              title: 'Vue3和Vue2有哪些主要区别？',
+              content: '公司项目准备升级到Vue3，想了解一下Vue3相比Vue2有哪些重要的变化和新特性？',
+              tags: 'Vue.js,前端,Vue3',
+              username: '前端工程师',
+              userAvatar: '../../img/default-avatar.png',
+              answerCount: 8,
+              viewCount: 234,
+              voteCount: 38,
+              bounty: 0,
+              status: 1,
+              addtime: '2024-12-03'
+            },
+            {
+              id: 5,
+              title: '如何系统学习算法和数据结构？',
+              content: '准备秋招面试，想系统学习算法，有没有推荐的学习路径和刷题顺序？',
+              tags: '算法,数据结构,面试',
+              username: '求职者',
+              userAvatar: '../../img/default-avatar.png',
+              answerCount: 15,
+              viewCount: 567,
+              voteCount: 88,
+              bounty: 50,
+              status: 1,
+              addtime: '2024-12-04'
+            }
+          ];
+          that.totalCount = 5;
+          that.totalQuestions = 128;
+          that.solvedCount = 89;
+          that.totalAnswers = 456;
+          that.activeUsers = 56;
+        },
+        filterBy(type) {
+          this.currentFilter = type;
+          this.currentPage = 1;
+          this.loadQuestions();
+        },
+        filterByTag(tag) {
+          this.searchKeyword = tag;
+          this.search();
+        },
+        search() {
+          this.currentPage = 1;
+          this.loadQuestions();
+        },
+        goPage(page) {
+          if (page < 1 || page > this.totalPages) return;
+          this.currentPage = page;
+          this.loadQuestions();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        },
+        toDetail(item) {
+          window.location.href = 'detail.html?id=' + item.id;
+        }
+      }
+    });
+  </script>
+</body>
+</html>

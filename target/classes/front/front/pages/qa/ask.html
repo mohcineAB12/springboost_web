@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+    <title>提问 - AI进修者平台</title>
+    <link rel="stylesheet" type="text/css" href="../../layui/css/layui.css">
+    <link rel="stylesheet" type="text/css" href="../../xznstatic/css/public.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism-tomorrow.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <style>
+        :root {
+            --primary-color: #269b9e;
+            --card-bg: #ffffff;
+            --text-primary: #333;
+            --text-secondary: #666;
+            --border-color: #e8e8e8;
+        }
+        
+        body {
+            background: #f5f7fa;
+        }
+        
+        .ask-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+        
+        .page-title {
+            font-size: 28px;
+            font-weight: bold;
+            color: var(--text-primary);
+            margin-bottom: 10px;
+        }
+        
+        .page-subtitle {
+            color: var(--text-secondary);
+            margin-bottom: 30px;
+        }
+        
+        .form-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+        }
+        
+        .form-section-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: var(--text-primary);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .form-section-title i {
+            color: var(--primary-color);
+        }
+        
+        .form-tips {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 15px;
+            padding: 12px;
+            background: #f5f5f5;
+            border-radius: 8px;
+            line-height: 1.6;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 15px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        
+        .form-input:focus {
+            border-color: var(--primary-color);
+        }
+        
+        /* 编辑器 */
+        .editor-container {
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        .editor-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            padding: 12px;
+            background: #f8f9fa;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .toolbar-btn {
+            width: 36px;
+            height: 36px;
+            border: none;
+            background: white;
+            cursor: pointer;
+            border-radius: 6px;
+            color: var(--text-secondary);
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .toolbar-btn:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+        
+        .toolbar-divider {
+            width: 1px;
+            height: 24px;
+            background: var(--border-color);
+            margin: 6px 5px;
+        }
+        
+        .editor-main {
+            display: flex;
+            min-height: 400px;
+        }
+        
+        .editor-input {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            resize: none;
+            font-size: 14px;
+            line-height: 1.8;
+            font-family: 'Fira Code', Consolas, monospace;
+            outline: none;
+        }
+        
+        .editor-preview {
+            flex: 1;
+            padding: 15px;
+            border-left: 1px solid var(--border-color);
+            background: #fafafa;
+            overflow-y: auto;
+            font-size: 14px;
+            line-height: 1.8;
+        }
+        
+        .editor-preview pre {
+            background: #2d2d2d;
+            border-radius: 8px;
+            padding: 15px;
+            overflow-x: auto;
+        }
+        
+        /* 标签选择 */
+        .tag-selector {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .tag-option {
+            padding: 8px 16px;
+            background: #f5f5f5;
+            border: 2px solid transparent;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 13px;
+            color: var(--text-secondary);
+            transition: all 0.3s;
+        }
+        
+        .tag-option:hover {
+            background: rgba(38, 155, 158, 0.1);
+        }
+        
+        .tag-option.selected {
+            background: rgba(38, 155, 158, 0.1);
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+        
+        .selected-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        
+        .selected-tag {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 6px 12px;
+            background: var(--primary-color);
+            color: white;
+            border-radius: 15px;
+            font-size: 13px;
+        }
+        
+        .selected-tag .remove {
+            cursor: pointer;
+            opacity: 0.8;
+        }
+        
+        .selected-tag .remove:hover {
+            opacity: 1;
+        }
+        
+        /* 提交按钮 */
+        .submit-area {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 30px;
+        }
+        
+        .draft-tip {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+        
+        .submit-btns {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .btn-primary {
+            padding: 12px 40px;
+            background: linear-gradient(135deg, #269b9e 0%, #1a7a7d 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(38, 155, 158, 0.4);
+        }
+        
+        .btn-secondary {
+            padding: 12px 30px;
+            background: white;
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        
+        /* 悬赏 */
+        .bounty-input {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .bounty-input input {
+            width: 100px;
+            padding: 8px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            text-align: center;
+        }
+        
+        .bounty-options {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .bounty-option {
+            padding: 6px 12px;
+            background: #f5f5f5;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+        
+        .bounty-option:hover {
+            background: #e0e0e0;
+        }
+    </style>
+</head>
+<body>
+    <div id="app" class="ask-container">
+        <h1 class="page-title">💡 提出你的问题</h1>
+        <p class="page-subtitle">分享问题，获取来自社区的专业解答</p>
+        
+        <!-- 标题 -->
+        <div class="form-card">
+            <div class="form-section-title">
+                <i class="layui-icon layui-icon-edit"></i> 问题标题
+            </div>
+            <div class="form-tips">
+                一个好的标题应该简洁明了，概括问题的核心内容。例如："如何在 PyTorch 中实现自定义 Loss 函数？"
+            </div>
+            <input type="text" class="form-input" v-model="form.title" 
+                   placeholder="请输入问题标题（5-100字）">
+        </div>
+        
+        <!-- 内容 -->
+        <div class="form-card">
+            <div class="form-section-title">
+                <i class="layui-icon layui-icon-article"></i> 问题详情
+            </div>
+            <div class="form-tips">
+                详细描述你遇到的问题，包括：<br>
+                • 你想要实现什么目标？<br>
+                • 你已经尝试了什么方法？<br>
+                • 遇到了什么具体的错误或障碍？<br>
+                支持 Markdown 语法、代码高亮（```python）和 LaTeX 公式（$E=mc^2$）
+            </div>
+            <div class="editor-container">
+                <div class="editor-toolbar">
+                    <button class="toolbar-btn" title="粗体 Ctrl+B" @click="insertMarkdown('**', '**')"><b>B</b></button>
+                    <button class="toolbar-btn" title="斜体 Ctrl+I" @click="insertMarkdown('*', '*')"><i>I</i></button>
+                    <button class="toolbar-btn" title="删除线" @click="insertMarkdown('~~', '~~')"><s>S</s></button>
+                    <div class="toolbar-divider"></div>
+                    <button class="toolbar-btn" title="行内代码" @click="insertMarkdown('`', '`')"><code>&lt;&gt;</code></button>
+                    <button class="toolbar-btn" title="代码块" @click="insertCodeBlock()">
+                        <i class="layui-icon layui-icon-code-circle"></i>
+                    </button>
+                    <button class="toolbar-btn" title="LaTeX 公式" @click="insertMarkdown('$', '$')">∑</button>
+                    <div class="toolbar-divider"></div>
+                    <button class="toolbar-btn" title="链接" @click="insertLink()">
+                        <i class="layui-icon layui-icon-link"></i>
+                    </button>
+                    <button class="toolbar-btn" title="图片" @click="insertImage()">
+                        <i class="layui-icon layui-icon-picture"></i>
+                    </button>
+                    <div class="toolbar-divider"></div>
+                    <button class="toolbar-btn" title="标题" @click="insertMarkdown('## ', '')">H</button>
+                    <button class="toolbar-btn" title="引用" @click="insertMarkdown('> ', '')">
+                        <i class="layui-icon layui-icon-senior"></i>
+                    </button>
+                    <button class="toolbar-btn" title="无序列表" @click="insertMarkdown('- ', '')">
+                        <i class="layui-icon layui-icon-list"></i>
+                    </button>
+                    <button class="toolbar-btn" title="有序列表" @click="insertMarkdown('1. ', '')">
+                        <i class="layui-icon layui-icon-cols"></i>
+                    </button>
+                </div>
+                <div class="editor-main">
+                    <textarea class="editor-input" v-model="form.content" ref="editorInput"
+                              placeholder="请详细描述你的问题..."></textarea>
+                    <div class="editor-preview" v-html="previewContent"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 标签 -->
+        <div class="form-card">
+            <div class="form-section-title">
+                <i class="layui-icon layui-icon-flag"></i> 添加标签
+            </div>
+            <div class="form-tips">
+                选择合适的标签，帮助问题被更多相关领域的人看到（最多选择5个）
+            </div>
+            <div class="tag-selector">
+                <span class="tag-option" v-for="tag in availableTags" :key="tag.id"
+                      :class="{selected: selectedTags.includes(tag.name)}"
+                      @click="toggleTag(tag.name)">
+                    {{ tag.name }}
+                </span>
+            </div>
+            <input type="text" class="form-input" v-model="customTag" 
+                   placeholder="或者输入自定义标签，按回车添加" @keyup.enter="addCustomTag"
+                   style="margin-top:15px">
+            <div class="selected-tags" v-if="selectedTags.length">
+                <span class="selected-tag" v-for="(tag, index) in selectedTags" :key="index">
+                    {{ tag }}
+                    <span class="remove" @click="removeTag(index)">×</span>
+                </span>
+            </div>
+        </div>
+        
+        <!-- 悬赏（可选） -->
+        <div class="form-card">
+            <div class="form-section-title">
+                <i class="layui-icon layui-icon-diamond"></i> 悬赏积分（可选）
+            </div>
+            <div class="form-tips">
+                设置悬赏可以让你的问题获得更多关注。当你采纳一个回答时，悬赏积分将转给回答者。
+            </div>
+            <div class="bounty-input">
+                <input type="number" v-model="form.bountyPoints" min="0" max="500" placeholder="0">
+                <span>积分</span>
+                <div class="bounty-options">
+                    <span class="bounty-option" @click="form.bountyPoints = 50">+50</span>
+                    <span class="bounty-option" @click="form.bountyPoints = 100">+100</span>
+                    <span class="bounty-option" @click="form.bountyPoints = 200">+200</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 提交 -->
+        <div class="submit-area">
+            <div class="draft-tip">
+                <i class="layui-icon layui-icon-time"></i>
+                草稿已自动保存
+            </div>
+            <div class="submit-btns">
+                <button class="btn-secondary" @click="saveDraft">保存草稿</button>
+                <button class="btn-primary" @click="submitQuestion">发布问题</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../../layui/layui.js"></script>
+    <script src="../../js/vue.js"></script>
+    <script src="../../js/config.js"></script>
+    <script src="../../modules/config.js"></script>
+    <script src="../../js/utils.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked@9.0.0/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/prism.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-python.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-java.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script>
+        var vue = new Vue({
+            el: '#app',
+            data: {
+                form: {
+                    title: '',
+                    content: '',
+                    bountyPoints: 0
+                },
+                selectedTags: [],
+                customTag: '',
+                availableTags: [],
+                questionId: null,
+                userId: localStorage.getItem('userid'),
+                userTable: localStorage.getItem('userTable')
+            },
+            computed: {
+                previewContent() {
+                    if (!this.form.content) return '<p style="color:#999">预览区域</p>';
+                    var html = marked.parse(this.form.content);
+                    // LaTeX
+                    html = html.replace(/\$\$([^\$]+)\$\$/g, (match, formula) => {
+                        try {
+                            return '<div class="katex-display">' + katex.renderToString(formula, { displayMode: true }) + '</div>';
+                        } catch (e) { return match; }
+                    });
+                    html = html.replace(/\$([^\$]+)\$/g, (match, formula) => {
+                        try {
+                            return katex.renderToString(formula);
+                        } catch (e) { return match; }
+                    });
+                    return html;
+                }
+            },
+            created() {
+                this.loadTags();
+                this.questionId = this.getUrlParam('id');
+                if (this.questionId) {
+                    this.loadQuestion();
+                } else {
+                    this.loadDraft();
+                }
+            },
+            methods: {
+                getUrlParam(name) {
+                    var reg = new RegExp('(^|&)' + name + '=([^&]*)(&|$)');
+                    var r = window.location.search.substr(1).match(reg);
+                    if (r != null) return decodeURIComponent(r[2]);
+                    return null;
+                },
+                loadTags() {
+                    var that = this;
+                    layui.use('http', function() {
+                        var http = layui.http;
+                        http.request('skilltags/list', 'get', { limit: 30 }, function(res) {
+                            that.availableTags = res.data || [];
+                        });
+                    });
+                },
+                loadQuestion() {
+                    var that = this;
+                    layui.use('http', function() {
+                        var http = layui.http;
+                        http.request('question/info/' + that.questionId, 'get', {}, function(res) {
+                            that.form = res.data;
+                            if (res.data.tags) {
+                                that.selectedTags = res.data.tags.split(',').filter(t => t.trim());
+                            }
+                        });
+                    });
+                },
+                loadDraft() {
+                    var draft = localStorage.getItem('question_draft');
+                    if (draft) {
+                        try {
+                            var data = JSON.parse(draft);
+                            this.form = data.form || this.form;
+                            this.selectedTags = data.tags || [];
+                        } catch (e) {}
+                    }
+                },
+                saveDraft() {
+                    var draft = {
+                        form: this.form,
+                        tags: this.selectedTags
+                    };
+                    localStorage.setItem('question_draft', JSON.stringify(draft));
+                    layui.use('layer', function() {
+                        layui.layer.msg('草稿已保存', {icon: 1});
+                    });
+                },
+                toggleTag(tag) {
+                    var idx = this.selectedTags.indexOf(tag);
+                    if (idx === -1) {
+                        if (this.selectedTags.length >= 5) {
+                            layui.layer.msg('最多选择5个标签', {icon: 0});
+                            return;
+                        }
+                        this.selectedTags.push(tag);
+                    } else {
+                        this.selectedTags.splice(idx, 1);
+                    }
+                },
+                addCustomTag() {
+                    if (!this.customTag.trim()) return;
+                    if (this.selectedTags.length >= 5) {
+                        layui.layer.msg('最多选择5个标签', {icon: 0});
+                        return;
+                    }
+                    if (!this.selectedTags.includes(this.customTag.trim())) {
+                        this.selectedTags.push(this.customTag.trim());
+                    }
+                    this.customTag = '';
+                },
+                removeTag(index) {
+                    this.selectedTags.splice(index, 1);
+                },
+                insertMarkdown(prefix, suffix) {
+                    var textarea = this.$refs.editorInput;
+                    var start = textarea.selectionStart;
+                    var end = textarea.selectionEnd;
+                    var selected = this.form.content.substring(start, end);
+                    this.form.content = this.form.content.substring(0, start) + 
+                                        prefix + selected + suffix + 
+                                        this.form.content.substring(end);
+                    this.$nextTick(() => {
+                        textarea.focus();
+                        textarea.setSelectionRange(start + prefix.length, start + prefix.length + selected.length);
+                    });
+                },
+                insertCodeBlock() {
+                    layui.use('layer', function() {
+                        layui.layer.open({
+                            type: 1,
+                            title: '插入代码块',
+                            area: ['300px', '180px'],
+                            content: `
+                                <div style="padding:20px">
+                                    <select id="code-lang" class="layui-select">
+                                        <option value="python">Python</option>
+                                        <option value="java">Java</option>
+                                        <option value="javascript">JavaScript</option>
+                                        <option value="sql">SQL</option>
+                                        <option value="bash">Bash</option>
+                                        <option value="text">纯文本</option>
+                                    </select>
+                                    <button class="layui-btn" style="width:100%;margin-top:15px" onclick="insertCode()">插入</button>
+                                </div>
+                            `
+                        });
+                    });
+                    window.insertCode = () => {
+                        var lang = document.getElementById('code-lang').value;
+                        this.insertMarkdown('```' + lang + '\n', '\n```');
+                        layui.layer.closeAll();
+                    };
+                },
+                insertLink() {
+                    layui.use('layer', function() {
+                        layui.layer.prompt({
+                            title: '请输入链接地址',
+                            value: 'https://'
+                        }, function(url, index) {
+                            vue.insertMarkdown('[链接文字](' + url + ')', '');
+                            layui.layer.close(index);
+                        });
+                    });
+                },
+                insertImage() {
+                    layui.use('layer', function() {
+                        layui.layer.prompt({
+                            title: '请输入图片地址',
+                            value: 'https://'
+                        }, function(url, index) {
+                            vue.insertMarkdown('![图片描述](' + url + ')', '');
+                            layui.layer.close(index);
+                        });
+                    });
+                },
+                submitQuestion() {
+                    var that = this;
+                    if (!this.userId) {
+                        layui.layer.msg('请先登录', {icon: 0});
+                        return;
+                    }
+                    if (this.form.title.length < 5) {
+                        layui.layer.msg('标题至少5个字符', {icon: 0});
+                        return;
+                    }
+                    if (this.form.content.length < 20) {
+                        layui.layer.msg('内容至少20个字符', {icon: 0});
+                        return;
+                    }
+                    if (this.selectedTags.length === 0) {
+                        layui.layer.msg('请至少选择一个标签', {icon: 0});
+                        return;
+                    }
+                    
+                    var data = {
+                        title: this.form.title,
+                        content: this.form.content,
+                        tags: this.selectedTags.join(','),
+                        bountyPoints: this.form.bountyPoints || 0,
+                        userId: this.userId,
+                        userType: this.userTable,
+                        status: 'published'
+                    };
+                    
+                    layui.use(['http', 'layer'], function() {
+                        var http = layui.http;
+                        var layer = layui.layer;
+                        var url = that.questionId ? 'question/update' : 'question/add';
+                        if (that.questionId) {
+                            data.id = that.questionId;
+                        }
+                        http.request(url, 'post', data, function(res) {
+                            layer.msg('发布成功！', {icon: 1});
+                            localStorage.removeItem('question_draft');
+                            setTimeout(function() {
+                                window.location.href = 'index.html';
+                            }, 1000);
+                        });
+                    });
+                }
+            },
+            updated() {
+                Prism.highlightAll();
+            },
+            watch: {
+                form: {
+                    deep: true,
+                    handler() {
+                        // 自动保存草稿
+                        this.saveDraft();
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

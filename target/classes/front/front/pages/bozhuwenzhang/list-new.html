@@ -1,0 +1,696 @@
+<!-- 现代化博主文章列表 - AI进修者平台 -->
+<!DOCTYPE html>
+<html>
+<head lang="en">
+<meta charset="utf-8">
+<title>博主文章</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<link rel="stylesheet" href="../../layui/css/layui.css">
+<link rel="stylesheet" href="../../css/modern-theme.css">
+<script src="../../xznstatic/js/jquery-1.11.3.min.js"></script>
+</head>
+<style>
+.page-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 30px 20px;
+}
+
+/* 页面头部 */
+.page-header {
+  margin-bottom: 30px;
+}
+
+.page-title {
+  font-size: 32px;
+  font-weight: 700;
+  color: #1f2937;
+  margin-bottom: 8px;
+}
+
+.page-desc {
+  font-size: 16px;
+  color: #6b7280;
+}
+
+/* 筛选区域 */
+.filter-section {
+  background: white;
+  border-radius: 16px;
+  padding: 24px;
+  margin-bottom: 30px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+}
+
+.filter-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.filter-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.filter-label {
+  font-size: 14px;
+  color: #6b7280;
+  white-space: nowrap;
+}
+
+.filter-tags {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.filter-tag {
+  padding: 8px 16px;
+  background: #f3f4f6;
+  color: #4b5563;
+  font-size: 13px;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border: none;
+}
+
+.filter-tag:hover, .filter-tag.active {
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  color: white;
+}
+
+.search-wrapper {
+  flex: 1;
+  min-width: 300px;
+  display: flex;
+  gap: 10px;
+}
+
+.search-input {
+  flex: 1;
+  padding: 10px 20px;
+  border: 2px solid #e5e7eb;
+  border-radius: 25px;
+  font-size: 14px;
+  outline: none;
+  transition: all 0.3s ease;
+}
+
+.search-input:focus {
+  border-color: #6366f1;
+  box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+}
+
+.search-btn {
+  padding: 10px 24px;
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  color: white;
+  border: none;
+  border-radius: 25px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.search-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+}
+
+/* 排序选项 */
+.sort-options {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+.sort-label {
+  font-size: 14px;
+  color: #6b7280;
+}
+
+.sort-tabs {
+  display: flex;
+  gap: 4px;
+  background: #f3f4f6;
+  padding: 4px;
+  border-radius: 10px;
+}
+
+.sort-tab {
+  padding: 8px 16px;
+  font-size: 13px;
+  color: #6b7280;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border: none;
+  background: transparent;
+}
+
+.sort-tab:hover {
+  color: #1f2937;
+}
+
+.sort-tab.active {
+  background: white;
+  color: #6366f1;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+.view-toggle {
+  margin-left: auto;
+  display: flex;
+  gap: 8px;
+}
+
+.view-btn {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f3f4f6;
+  border: none;
+  border-radius: 8px;
+  color: #6b7280;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.view-btn:hover, .view-btn.active {
+  background: #6366f1;
+  color: white;
+}
+
+/* 文章网格 */
+.articles-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+.articles-grid.list-view {
+  grid-template-columns: 1fr;
+}
+
+/* 卡片视图 */
+.article-card {
+  background: white;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.article-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 15px 50px rgba(0,0,0,0.15);
+}
+
+.article-cover {
+  position: relative;
+  height: 200px;
+  overflow: hidden;
+}
+
+.article-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+.article-card:hover .article-cover img {
+  transform: scale(1.1);
+}
+
+.article-tag {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 5px 14px;
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  color: white;
+  font-size: 12px;
+  font-weight: 500;
+  border-radius: 20px;
+}
+
+.article-featured {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(245, 158, 11, 0.9);
+  color: white;
+  border-radius: 50%;
+}
+
+.article-content {
+  padding: 20px;
+}
+
+.article-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #1f2937;
+  margin-bottom: 10px;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.article-excerpt {
+  font-size: 14px;
+  color: #6b7280;
+  margin-bottom: 16px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.6;
+}
+
+.article-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.article-author {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.author-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #f3f4f6;
+}
+
+.author-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.author-name {
+  font-size: 13px;
+  font-weight: 500;
+  color: #1f2937;
+}
+
+.article-date {
+  font-size: 11px;
+  color: #9ca3af;
+}
+
+.article-stats {
+  display: flex;
+  gap: 12px;
+  font-size: 13px;
+  color: #9ca3af;
+}
+
+.article-stats span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* 列表视图 */
+.articles-grid.list-view .article-card {
+  display: flex;
+  height: auto;
+}
+
+.articles-grid.list-view .article-cover {
+  width: 280px;
+  height: 180px;
+  flex-shrink: 0;
+}
+
+.articles-grid.list-view .article-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.articles-grid.list-view .article-title {
+  font-size: 20px;
+  -webkit-line-clamp: 1;
+}
+
+.articles-grid.list-view .article-excerpt {
+  -webkit-line-clamp: 3;
+  flex: 1;
+}
+
+/* 分页 */
+.pagination-wrapper {
+  display: flex;
+  justify-content: center;
+  margin-top: 40px;
+}
+
+.pagination {
+  display: flex;
+  gap: 8px;
+}
+
+.page-btn {
+  min-width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  font-size: 14px;
+  color: #6b7280;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.page-btn:hover {
+  border-color: #6366f1;
+  color: #6366f1;
+}
+
+.page-btn.active {
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  border-color: transparent;
+  color: white;
+}
+
+.page-btn.disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* 空状态 */
+.empty-state {
+  text-align: center;
+  padding: 80px 20px;
+}
+
+.empty-icon {
+  font-size: 64px;
+  color: #d1d5db;
+  margin-bottom: 20px;
+}
+
+.empty-title {
+  font-size: 20px;
+  font-weight: 600;
+  color: #1f2937;
+  margin-bottom: 8px;
+}
+
+.empty-desc {
+  font-size: 14px;
+  color: #6b7280;
+}
+
+/* 响应式 */
+@media (max-width: 1024px) {
+  .articles-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  
+  .articles-grid.list-view .article-card {
+    flex-direction: column;
+  }
+  
+  .articles-grid.list-view .article-cover {
+    width: 100%;
+  }
+}
+
+@media (max-width: 768px) {
+  .articles-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .filter-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  
+  .search-wrapper {
+    min-width: 100%;
+  }
+  
+  .sort-options {
+    flex-wrap: wrap;
+  }
+  
+  .view-toggle {
+    margin-left: 0;
+  }
+}
+</style>
+<body>
+  <div id="app" class="page-container">
+    <!-- 页面头部 -->
+    <div class="page-header">
+      <h1 class="page-title">📚 博主文章</h1>
+      <p class="page-desc">发现优质技术文章，与博主们一起探索技术世界</p>
+    </div>
+
+    <!-- 筛选区域 -->
+    <div class="filter-section">
+      <div class="filter-row">
+        <div class="filter-item">
+          <span class="filter-label">分类：</span>
+          <div class="filter-tags">
+            <button class="filter-tag" :class="{ active: currentCategory === '' }" @click="filterCategory('')">全部</button>
+            <button class="filter-tag" v-for="(item, index) in categories" :key="index" 
+                    :class="{ active: currentCategory === item.wenzhangfenlei }"
+                    @click="filterCategory(item.wenzhangfenlei)">
+              {{ item.wenzhangfenlei }}
+            </button>
+          </div>
+        </div>
+        <div class="search-wrapper">
+          <input type="text" class="search-input" v-model="searchKeyword" placeholder="搜索文章标题、内容..." @keyup.enter="search">
+          <button class="search-btn" @click="search">
+            <i class="layui-icon layui-icon-search"></i> 搜索
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 排序选项 -->
+    <div class="sort-options">
+      <span class="sort-label">排序：</span>
+      <div class="sort-tabs">
+        <button class="sort-tab" :class="{ active: sortType === 'new' }" @click="sortBy('new')">最新发布</button>
+        <button class="sort-tab" :class="{ active: sortType === 'hot' }" @click="sortBy('hot')">最多浏览</button>
+        <button class="sort-tab" :class="{ active: sortType === 'like' }" @click="sortBy('like')">最多点赞</button>
+      </div>
+      <div class="view-toggle">
+        <button class="view-btn" :class="{ active: viewMode === 'grid' }" @click="viewMode = 'grid'" title="网格视图">
+          <i class="layui-icon layui-icon-app"></i>
+        </button>
+        <button class="view-btn" :class="{ active: viewMode === 'list' }" @click="viewMode = 'list'" title="列表视图">
+          <i class="layui-icon layui-icon-list"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- 文章列表 -->
+    <div class="articles-grid" :class="{ 'list-view': viewMode === 'list' }">
+      <div class="article-card" v-for="(item, index) in articleList" :key="index" @click="toDetail(item)">
+        <div class="article-cover">
+          <img :src="item.tupian ? baseUrl + item.tupian : '../../img/default-article.jpg'" alt="">
+          <span class="article-tag">{{ item.wenzhangfenlei || '技术' }}</span>
+          <span class="article-featured" v-if="item.isTop" title="置顶">
+            <i class="layui-icon layui-icon-fire"></i>
+          </span>
+        </div>
+        <div class="article-content">
+          <div class="article-title">{{ item.biaoti }}</div>
+          <div class="article-excerpt">{{ item.jianjie || '暂无简介，点击查看详情...' }}</div>
+          <div class="article-meta">
+            <div class="article-author">
+              <img class="author-avatar" :src="item.bozhuTouxiang ? baseUrl + item.bozhuTouxiang : '../../img/default-avatar.png'" alt="">
+              <div class="author-info">
+                <span class="author-name">{{ item.bozhuXingming || '匿名博主' }}</span>
+                <span class="article-date">{{ item.addtime ? item.addtime.substring(0, 10) : '' }}</span>
+              </div>
+            </div>
+            <div class="article-stats">
+              <span><i class="layui-icon layui-icon-eye"></i> {{ item.thumbsupnum || 0 }}</span>
+              <span><i class="layui-icon layui-icon-praise"></i> {{ item.crazilynum || 0 }}</span>
+              <span><i class="layui-icon layui-icon-dialogue"></i> {{ item.discussCount || 0 }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 空状态 -->
+    <div class="empty-state" v-if="articleList.length === 0 && !loading">
+      <div class="empty-icon">📭</div>
+      <div class="empty-title">暂无文章</div>
+      <div class="empty-desc">当前分类下暂无文章，换个分类试试吧</div>
+    </div>
+
+    <!-- 分页 -->
+    <div class="pagination-wrapper" v-if="totalPages > 1">
+      <div class="pagination">
+        <button class="page-btn" :class="{ disabled: currentPage === 1 }" @click="goPage(currentPage - 1)">
+          <i class="layui-icon layui-icon-left"></i>
+        </button>
+        <button class="page-btn" v-for="page in displayPages" :key="page" 
+                :class="{ active: currentPage === page }"
+                @click="goPage(page)">
+          {{ page }}
+        </button>
+        <button class="page-btn" :class="{ disabled: currentPage === totalPages }" @click="goPage(currentPage + 1)">
+          <i class="layui-icon layui-icon-right"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../layui/layui.js"></script>
+  <script src="../../js/vue.js"></script>
+  <script src="../../js/config.js"></script>
+  <script src="../../modules/config.js"></script>
+  <script src="../../js/utils.js"></script>
+  <script>
+    var baseUrl = 'http://localhost:8080/springboot45y5d/';
+    
+    var vue = new Vue({
+      el: '#app',
+      data: {
+        baseUrl: baseUrl,
+        articleList: [],
+        categories: [],
+        searchKeyword: '',
+        currentCategory: '',
+        sortType: 'new',
+        viewMode: 'grid',
+        currentPage: 1,
+        pageSize: 9,
+        totalCount: 0,
+        loading: false
+      },
+      computed: {
+        totalPages() {
+          return Math.ceil(this.totalCount / this.pageSize);
+        },
+        displayPages() {
+          var pages = [];
+          var start = Math.max(1, this.currentPage - 2);
+          var end = Math.min(this.totalPages, this.currentPage + 2);
+          for (var i = start; i <= end; i++) {
+            pages.push(i);
+          }
+          return pages;
+        }
+      },
+      created() {
+        // 获取URL参数
+        var urlParams = new URLSearchParams(window.location.search);
+        this.currentCategory = urlParams.get('wenzhangfenlei') || '';
+        
+        this.loadCategories();
+        this.loadArticles();
+      },
+      methods: {
+        loadCategories() {
+          var that = this;
+          layui.use(['http'], function() {
+            var http = layui.http;
+            http.request('wenzhangfenlei/list', 'get', { page: 1, limit: 20 }, function(res) {
+              that.categories = res.data.list || [];
+            });
+          });
+        },
+        loadArticles() {
+          var that = this;
+          that.loading = true;
+          
+          var params = {
+            page: this.currentPage,
+            limit: this.pageSize
+          };
+          
+          if (this.currentCategory) {
+            params.wenzhangfenlei = this.currentCategory;
+          }
+          
+          if (this.searchKeyword) {
+            params.biaoti = this.searchKeyword;
+          }
+          
+          // 排序
+          if (this.sortType === 'new') {
+            params.sort = 'addtime';
+            params.order = 'desc';
+          } else if (this.sortType === 'hot') {
+            params.sort = 'thumbsupnum';
+            params.order = 'desc';
+          } else if (this.sortType === 'like') {
+            params.sort = 'crazilynum';
+            params.order = 'desc';
+          }
+          
+          layui.use(['http'], function() {
+            var http = layui.http;
+            http.request('bozhuwenzhang/list', 'get', params, function(res) {
+              that.articleList = res.data.list || [];
+              that.totalCount = res.data.total || 0;
+              that.loading = false;
+            });
+          });
+        },
+        filterCategory(category) {
+          this.currentCategory = category;
+          this.currentPage = 1;
+          this.loadArticles();
+        },
+        search() {
+          this.currentPage = 1;
+          this.loadArticles();
+        },
+        sortBy(type) {
+          this.sortType = type;
+          this.currentPage = 1;
+          this.loadArticles();
+        },
+        goPage(page) {
+          if (page < 1 || page > this.totalPages) return;
+          this.currentPage = page;
+          this.loadArticles();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        },
+        toDetail(item) {
+          window.location.href = 'detail.html?id=' + item.id;
+        }
+      }
+    });
+  </script>
+</body>
+</html>

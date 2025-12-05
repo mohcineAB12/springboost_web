@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+    <title>标签 - CodeCampus</title>
+    <link rel="stylesheet" href="../../layui/css/layui.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --primary: #667eea;
+            --secondary: #764ba2;
+            --dark: #1a202c;
+            --gray: #718096;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: #f0f2f5;
+            color: #333;
+        }
+        a { text-decoration: none; color: inherit; }
+        
+        .top-header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            padding: 0 40px;
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #fff;
+            font-size: 22px;
+            font-weight: 700;
+        }
+        .nav-menu { display: flex; gap: 8px; }
+        .nav-item {
+            padding: 10px 20px;
+            color: rgba(255,255,255,0.9);
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+        .nav-item:hover { background: rgba(255,255,255,0.2); }
+        
+        .page-header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            padding: 60px 40px;
+            text-align: center;
+            color: #fff;
+        }
+        .tag-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 20px;
+            background: rgba(255,255,255,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 36px;
+        }
+        .page-title { font-size: 36px; font-weight: 700; margin-bottom: 10px; }
+        .page-subtitle { font-size: 16px; opacity: 0.9; }
+        
+        .main-container {
+            max-width: 1000px;
+            margin: -30px auto 40px;
+            padding: 0 40px;
+        }
+        
+        .tab-bar {
+            background: #fff;
+            border-radius: 16px;
+            padding: 16px 24px;
+            margin-bottom: 24px;
+            display: flex;
+            gap: 8px;
+        }
+        .tab-item {
+            padding: 10px 24px;
+            border-radius: 20px;
+            background: #f0f2ff;
+            color: var(--gray);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .tab-item:hover, .tab-item.active {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: #fff;
+        }
+        
+        .article-list { display: flex; flex-direction: column; gap: 16px; }
+        .article-card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 24px;
+            display: flex;
+            gap: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .article-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+        .article-cover {
+            width: 200px;
+            height: 130px;
+            border-radius: 12px;
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+        .article-content { flex: 1; }
+        .article-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 10px;
+        }
+        .article-summary {
+            font-size: 14px;
+            color: var(--gray);
+            line-height: 1.7;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .article-meta {
+            display: flex;
+            gap: 20px;
+            margin-top: 16px;
+            font-size: 13px;
+            color: #aaa;
+        }
+        .article-meta span { display: flex; align-items: center; gap: 5px; }
+        
+        .empty-state {
+            text-align: center;
+            padding: 80px;
+            background: #fff;
+            border-radius: 16px;
+            color: var(--gray);
+        }
+        .empty-state i { font-size: 64px; margin-bottom: 20px; color: #ddd; }
+        
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 40px;
+        }
+        .page-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            border: none;
+            background: #fff;
+            color: var(--gray);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .page-btn:hover, .page-btn.active {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <header class="top-header">
+            <a href="index.html" class="logo">
+                <i class="bi bi-mortarboard-fill"></i>
+                <span>CodeCampus</span>
+            </a>
+            <nav class="nav-menu">
+                <a href="index.html" class="nav-item">首页</a>
+                <a href="article-list.html" class="nav-item">文章</a>
+                <a href="qa-list.html" class="nav-item">问答</a>
+                <a href="../news/list.html" class="nav-item">公告</a>
+            </nav>
+        </header>
+        
+        <section class="page-header">
+            <div class="tag-icon"><i class="bi bi-tag"></i></div>
+            <h1 class="page-title">{{ tagName }}</h1>
+            <p class="page-subtitle">共 {{ totalCount }} 篇相关内容</p>
+        </section>
+        
+        <main class="main-container">
+            <div class="tab-bar">
+                <span class="tab-item" :class="{ active: tab === 'article' }" @click="switchTab('article')">文章</span>
+                <span class="tab-item" :class="{ active: tab === 'qa' }" @click="switchTab('qa')">问答</span>
+            </div>
+            
+            <div class="article-list" v-if="articles.length > 0">
+                <div class="article-card" v-for="a in articles" :key="a.id" @click="goDetail(a.id)">
+                    <img :src="a.coverUrl ? baseUrl + a.coverUrl : '../../img/default-article.jpg'" class="article-cover">
+                    <div class="article-content">
+                        <h2 class="article-title">{{ a.title }}</h2>
+                        <p class="article-summary">{{ a.summary || '暂无简介' }}</p>
+                        <div class="article-meta">
+                            <span><i class="bi bi-person"></i> {{ a.authorName }}</span>
+                            <span><i class="bi bi-eye"></i> {{ a.viewCount || 0 }}</span>
+                            <span><i class="bi bi-heart"></i> {{ a.likeCount || 0 }}</span>
+                            <span><i class="bi bi-clock"></i> {{ a.addtime }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="empty-state" v-else>
+                <i class="bi bi-inbox"></i>
+                <p>暂无 "{{ tagName }}" 相关内容</p>
+            </div>
+            
+            <div class="pagination" v-if="totalPages > 1">
+                <button class="page-btn" @click="changePage(currentPage - 1)"><i class="bi bi-chevron-left"></i></button>
+                <button class="page-btn" v-for="p in displayPages" :key="p" :class="{ active: p === currentPage }" @click="changePage(p)">{{ p }}</button>
+                <button class="page-btn" @click="changePage(currentPage + 1)"><i class="bi bi-chevron-right"></i></button>
+            </div>
+        </main>
+    </div>
+    
+    <script src="../../js/vue.min.js"></script>
+    <script src="../../js/axios.min.js"></script>
+    <script src="../../js/config.js"></script>
+    <script>
+        new Vue({
+            el: '#app',
+            data: {
+                baseUrl: '',
+                tagName: '',
+                tab: 'article',
+                articles: [],
+                currentPage: 1,
+                pageSize: 10,
+                totalCount: 0,
+                totalPages: 0
+            },
+            computed: {
+                displayPages() {
+                    let pages = [];
+                    let start = Math.max(1, this.currentPage - 2);
+                    let end = Math.min(this.totalPages, start + 4);
+                    for (let i = start; i <= end; i++) pages.push(i);
+                    return pages;
+                }
+            },
+            created() {
+                this.baseUrl = config.baseUrl;
+                let params = new URLSearchParams(window.location.search);
+                this.tagName = params.get('name') || '全部';
+                this.loadArticles();
+            },
+            methods: {
+                loadArticles() {
+                    axios.get(this.baseUrl + 'api/home/articles-by-category', {
+                        params: { category: this.tagName, limit: this.pageSize }
+                    }).then(res => {
+                        if (res.data && res.data.data) {
+                            this.articles = res.data.data;
+                            this.totalCount = this.articles.length;
+                            this.totalPages = Math.ceil(this.totalCount / this.pageSize) || 1;
+                        }
+                    }).catch(() => {
+                        // 尝试用原有接口
+                        axios.get(this.baseUrl + 'bozhuwenzhang/list', {
+                            params: { wenzhangfenlei: this.tagName, page: 1, limit: 20 }
+                        }).then(res => {
+                            if (res.data && res.data.data && res.data.data.list) {
+                                this.articles = res.data.data.list.map(item => ({
+                                    id: item.id,
+                                    title: item.biaoti,
+                                    coverUrl: item.tupian,
+                                    summary: item.jianjie,
+                                    authorName: item.bozhuming,
+                                    viewCount: item.clicknum,
+                                    likeCount: item.thumbsupnum,
+                                    addtime: item.addtime
+                                }));
+                                this.totalCount = res.data.data.total || this.articles.length;
+                                this.totalPages = Math.ceil(this.totalCount / this.pageSize) || 1;
+                            }
+                        });
+                    });
+                },
+                switchTab(tab) {
+                    this.tab = tab;
+                    this.currentPage = 1;
+                    this.loadArticles();
+                },
+                changePage(page) {
+                    if (page < 1 || page > this.totalPages) return;
+                    this.currentPage = page;
+                    this.loadArticles();
+                },
+                goDetail(id) {
+                    window.location.href = '../bozhuwenzhang/detail.html?id=' + id;
+                }
+            }
+        });
+    </script>
+</body>
+</html>

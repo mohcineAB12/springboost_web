@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+    <title>问答社区 - AI进修者平台</title>
+    <link rel="stylesheet" type="text/css" href="../../layui/css/layui.css">
+    <link rel="stylesheet" type="text/css" href="../../xznstatic/css/public.css"/>
+    <!-- Prism.js 代码高亮 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism-tomorrow.min.css">
+    <!-- KaTeX 数学公式 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <style>
+        :root {
+            --primary-color: #269b9e;
+            --primary-dark: #1a7a7d;
+            --success-color: #4caf50;
+            --warning-color: #ff9800;
+            --danger-color: #f44336;
+            --bg-color: #f5f7fa;
+            --card-bg: #ffffff;
+            --text-primary: #333;
+            --text-secondary: #666;
+            --border-color: #e8e8e8;
+        }
+        
+        body {
+            background: var(--bg-color);
+            min-height: 100vh;
+        }
+        
+        .qa-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        /* 头部搜索区 */
+        .qa-header {
+            background: linear-gradient(135deg, #269b9e 0%, #1a7a7d 100%);
+            padding: 40px 20px;
+            border-radius: 16px;
+            margin-bottom: 25px;
+            text-align: center;
+            color: white;
+        }
+        
+        .qa-title {
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .qa-subtitle {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 25px;
+        }
+        
+        .search-box {
+            max-width: 600px;
+            margin: 0 auto;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .search-box input {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 30px;
+            font-size: 15px;
+            outline: none;
+        }
+        
+        .search-box button {
+            padding: 12px 30px;
+            background: #fff;
+            color: var(--primary-color);
+            border: none;
+            border-radius: 30px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .search-box button:hover {
+            transform: scale(1.05);
+        }
+        
+        /* 主内容区 */
+        .qa-main {
+            display: flex;
+            gap: 25px;
+        }
+        
+        .qa-list {
+            flex: 1;
+        }
+        
+        .qa-sidebar {
+            width: 300px;
+            flex-shrink: 0;
+        }
+        
+        /* 标签筛选 */
+        .tag-filter {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: var(--card-bg);
+            border-radius: 12px;
+        }
+        
+        .tag-btn {
+            padding: 6px 16px;
+            background: #f0f0f0;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 13px;
+            color: var(--text-secondary);
+            transition: all 0.3s;
+        }
+        
+        .tag-btn.active, .tag-btn:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+        
+        /* 问题卡片 */
+        .question-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: all 0.3s;
+            display: flex;
+            gap: 20px;
+        }
+        
+        .question-card:hover {
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            transform: translateY(-2px);
+        }
+        
+        .question-stats {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            min-width: 80px;
+        }
+        
+        .stat-box {
+            text-align: center;
+            padding: 8px 12px;
+            border-radius: 8px;
+            min-width: 70px;
+        }
+        
+        .stat-box.votes {
+            background: #f0f0f0;
+        }
+        
+        .stat-box.answers {
+            background: #e8f5e9;
+        }
+        
+        .stat-box.answers.has-accepted {
+            background: var(--success-color);
+            color: white;
+        }
+        
+        .stat-box .value {
+            font-size: 18px;
+            font-weight: bold;
+        }
+        
+        .stat-box .label {
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+        
+        .stat-box.has-accepted .label {
+            color: rgba(255,255,255,0.9);
+        }
+        
+        .stat-box.views {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+        
+        .question-content {
+            flex: 1;
+        }
+        
+        .question-title {
+            font-size: 17px;
+            font-weight: bold;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+            cursor: pointer;
+            line-height: 1.4;
+        }
+        
+        .question-title:hover {
+            color: var(--primary-color);
+        }
+        
+        .question-excerpt {
+            font-size: 13px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-bottom: 12px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        
+        .question-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .question-tags {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        
+        .tag {
+            padding: 3px 10px;
+            background: rgba(38, 155, 158, 0.1);
+            color: var(--primary-color);
+            border-radius: 4px;
+            font-size: 12px;
+        }
+        
+        .question-author {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+        
+        .question-author img {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+        }
+        
+        /* 侧边栏 */
+        .sidebar-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .sidebar-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: var(--text-primary);
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--primary-color);
+        }
+        
+        .hot-tag {
+            display: inline-block;
+            padding: 5px 12px;
+            background: #f5f5f5;
+            border-radius: 15px;
+            margin: 4px;
+            font-size: 13px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .hot-tag:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+        
+        .hot-tag .count {
+            font-size: 11px;
+            margin-left: 4px;
+            opacity: 0.7;
+        }
+        
+        .top-user {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .top-user:last-child {
+            border-bottom: none;
+        }
+        
+        .top-user img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+        }
+        
+        .top-user-info {
+            flex: 1;
+        }
+        
+        .top-user-name {
+            font-weight: bold;
+            color: var(--text-primary);
+            font-size: 14px;
+        }
+        
+        .top-user-points {
+            font-size: 12px;
+            color: var(--primary-color);
+        }
+        
+        /* 提问按钮 */
+        .ask-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #269b9e 0%, #1a7a7d 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 28px;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(38, 155, 158, 0.5);
+            transition: all 0.3s;
+            z-index: 999;
+        }
+        
+        .ask-btn:hover {
+            transform: scale(1.1) rotate(90deg);
+        }
+        
+        /* 分页 */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            margin-top: 30px;
+        }
+        
+        /* 空状态 */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            background: var(--card-bg);
+            border-radius: 12px;
+        }
+        
+        .empty-state i {
+            font-size: 60px;
+            color: #ddd;
+            margin-bottom: 20px;
+        }
+        
+        .empty-state p {
+            color: var(--text-secondary);
+        }
+        
+        /* 状态标签 */
+        .status-tag {
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            margin-left: 8px;
+        }
+        
+        .status-tag.solved {
+            background: var(--success-color);
+            color: white;
+        }
+        
+        .status-tag.bounty {
+            background: var(--warning-color);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div id="app" class="qa-container">
+        <!-- 头部 -->
+        <div class="qa-header">
+            <div class="qa-title">🤖 AI进修者问答社区</div>
+            <div class="qa-subtitle">分享知识，帮助他人，共同成长</div>
+            <div class="search-box">
+                <input type="text" v-model="searchKey" placeholder="搜索问题..." @keyup.enter="search">
+                <button @click="search">搜索</button>
+            </div>
+        </div>
+        
+        <!-- 标签筛选 -->
+        <div class="tag-filter">
+            <button class="tag-btn" :class="{active: currentTag === ''}" @click="filterByTag('')">全部</button>
+            <button class="tag-btn" :class="{active: currentTag === tag.name}" 
+                    v-for="tag in hotTags.slice(0,10)" :key="tag.id"
+                    @click="filterByTag(tag.name)">
+                {{ tag.name }}
+            </button>
+        </div>
+        
+        <div class="qa-main">
+            <!-- 问题列表 -->
+            <div class="qa-list">
+                <div class="question-card" v-for="q in questionList" :key="q.id" @click="viewQuestion(q.id)">
+                    <div class="question-stats">
+                        <div class="stat-box votes">
+                            <div class="value">{{ q.voteCount || 0 }}</div>
+                            <div class="label">投票</div>
+                        </div>
+                        <div class="stat-box answers" :class="{'has-accepted': q.acceptedAnswerId}">
+                            <div class="value">{{ q.answerCount || 0 }}</div>
+                            <div class="label">回答</div>
+                        </div>
+                        <div class="stat-box views">
+                            {{ q.viewCount || 0 }} 浏览
+                        </div>
+                    </div>
+                    <div class="question-content">
+                        <div class="question-title">
+                            {{ q.title }}
+                            <span v-if="q.acceptedAnswerId" class="status-tag solved">已解决</span>
+                            <span v-if="q.bountyPoints > 0" class="status-tag bounty">{{ q.bountyPoints }}悬赏</span>
+                        </div>
+                        <div class="question-excerpt">{{ q.contentPreview || stripHtml(q.content) }}</div>
+                        <div class="question-meta">
+                            <div class="question-tags">
+                                <span class="tag" v-for="tag in parseTags(q.tags)" :key="tag">{{ tag }}</span>
+                            </div>
+                            <div class="question-author">
+                                <img :src="q.authorAvatar || '../../img/default-avatar.png'" alt="">
+                                <span>{{ q.authorName }}</span>
+                                <span>·</span>
+                                <span>{{ formatTime(q.createTime) }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 空状态 -->
+                <div class="empty-state" v-if="questionList.length === 0">
+                    <i class="layui-icon layui-icon-survey"></i>
+                    <p>暂无问题，快来提出第一个问题吧！</p>
+                </div>
+                
+                <!-- 分页 -->
+                <div class="pagination" id="pagination"></div>
+            </div>
+            
+            <!-- 侧边栏 -->
+            <div class="qa-sidebar">
+                <div class="sidebar-card">
+                    <div class="sidebar-title">🏷️ 热门标签</div>
+                    <div>
+                        <span class="hot-tag" v-for="tag in hotTags" :key="tag.id" @click="filterByTag(tag.name)">
+                            {{ tag.name }}<span class="count">×{{ tag.count || 0 }}</span>
+                        </span>
+                    </div>
+                </div>
+                
+                <div class="sidebar-card">
+                    <div class="sidebar-title">🏆 活跃用户</div>
+                    <div class="top-user" v-for="user in topUsers" :key="user.id">
+                        <img :src="user.avatar || '../../img/default-avatar.png'" alt="">
+                        <div class="top-user-info">
+                            <div class="top-user-name">{{ user.name }}</div>
+                            <div class="top-user-points">{{ user.points }} 积分</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="sidebar-card">
+                    <div class="sidebar-title">📊 统计</div>
+                    <p style="margin:8px 0;color:var(--text-secondary)">
+                        <i class="layui-icon layui-icon-survey"></i> 问题总数: <b>{{ stats.questionCount || 0 }}</b>
+                    </p>
+                    <p style="margin:8px 0;color:var(--text-secondary)">
+                        <i class="layui-icon layui-icon-reply-fill"></i> 回答总数: <b>{{ stats.answerCount || 0 }}</b>
+                    </p>
+                    <p style="margin:8px 0;color:var(--text-secondary)">
+                        <i class="layui-icon layui-icon-user"></i> 参与用户: <b>{{ stats.userCount || 0 }}</b>
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 提问按钮 -->
+        <div class="ask-btn" @click="askQuestion">
+            <i class="layui-icon layui-icon-add-1"></i>
+        </div>
+    </div>
+
+    <script src="../../layui/layui.js"></script>
+    <script src="../../js/vue.js"></script>
+    <script src="../../js/config.js"></script>
+    <script src="../../modules/config.js"></script>
+    <script src="../../js/utils.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/prism.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script>
+        var vue = new Vue({
+            el: '#app',
+            data: {
+                searchKey: '',
+                currentTag: '',
+                questionList: [],
+                hotTags: [],
+                topUsers: [],
+                stats: {},
+                page: 1,
+                limit: 10,
+                total: 0
+            },
+            created() {
+                this.loadQuestions();
+                this.loadHotTags();
+                this.loadTopUsers();
+                this.loadStats();
+            },
+            methods: {
+                loadQuestions() {
+                    var that = this;
+                    layui.use('http', function() {
+                        var http = layui.http;
+                        var params = {
+                            page: that.page,
+                            limit: that.limit,
+                            status: 'published'
+                        };
+                        if (that.searchKey) {
+                            params.title = that.searchKey;
+                        }
+                        if (that.currentTag) {
+                            params.tags = that.currentTag;
+                        }
+                        http.request('question/page', 'get', params, function(res) {
+                            that.questionList = res.data.list || [];
+                            that.total = res.data.total || 0;
+                            that.renderPage();
+                        });
+                    });
+                },
+                loadHotTags() {
+                    var that = this;
+                    layui.use('http', function() {
+                        var http = layui.http;
+                        http.request('skilltags/list', 'get', {
+                            limit: 20,
+                            sort: 'usage_count',
+                            order: 'desc'
+                        }, function(res) {
+                            that.hotTags = res.data || [];
+                        });
+                    });
+                },
+                loadTopUsers() {
+                    // 模拟数据
+                    this.topUsers = [
+                        { id: 1, name: 'AI研究员', avatar: '', points: 2580 },
+                        { id: 2, name: '深度学习者', avatar: '', points: 1920 },
+                        { id: 3, name: 'NLP探索家', avatar: '', points: 1650 }
+                    ];
+                },
+                loadStats() {
+                    // 模拟数据
+                    this.stats = {
+                        questionCount: 128,
+                        answerCount: 456,
+                        userCount: 89
+                    };
+                },
+                renderPage() {
+                    var that = this;
+                    layui.use('laypage', function() {
+                        var laypage = layui.laypage;
+                        laypage.render({
+                            elem: 'pagination',
+                            count: that.total,
+                            limit: that.limit,
+                            curr: that.page,
+                            theme: '#269b9e',
+                            jump: function(obj, first) {
+                                if (!first) {
+                                    that.page = obj.curr;
+                                    that.loadQuestions();
+                                }
+                            }
+                        });
+                    });
+                },
+                search() {
+                    this.page = 1;
+                    this.loadQuestions();
+                },
+                filterByTag(tag) {
+                    this.currentTag = tag;
+                    this.page = 1;
+                    this.loadQuestions();
+                },
+                viewQuestion(id) {
+                    window.location.href = 'detail.html?id=' + id;
+                },
+                askQuestion() {
+                    var token = localStorage.getItem('Token');
+                    if (!token) {
+                        layui.use('layer', function() {
+                            layui.layer.msg('请先登录', {icon: 0});
+                        });
+                        return;
+                    }
+                    window.location.href = 'ask.html';
+                },
+                parseTags(tags) {
+                    if (!tags) return [];
+                    return tags.split(',').filter(t => t.trim());
+                },
+                stripHtml(html) {
+                    if (!html) return '';
+                    return html.replace(/<[^>]+>/g, '').substring(0, 150);
+                },
+                formatTime(time) {
+                    if (!time) return '';
+                    var date = new Date(time);
+                    var now = new Date();
+                    var diff = (now - date) / 1000;
+                    if (diff < 60) return '刚刚';
+                    if (diff < 3600) return Math.floor(diff / 60) + '分钟前';
+                    if (diff < 86400) return Math.floor(diff / 3600) + '小时前';
+                    if (diff < 604800) return Math.floor(diff / 86400) + '天前';
+                    return time.substring(0, 10);
+                }
+            }
+        });
+    </script>
+</body>
+</html>

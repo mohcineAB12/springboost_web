@@ -1,0 +1,913 @@
+<!-- 现代化文章详情页 - AI进修者平台 -->
+<!DOCTYPE html>
+<html>
+<head lang="en">
+<meta charset="utf-8">
+<title>文章详情</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<link rel="stylesheet" href="../../layui/css/layui.css">
+<link rel="stylesheet" href="../../css/modern-theme.css">
+<script src="../../xznstatic/js/jquery-1.11.3.min.js"></script>
+</head>
+<style>
+.page-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 30px 20px;
+}
+
+.content-layout {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: 30px;
+}
+
+/* 文章主体 */
+.article-main {
+  background: white;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 4px 30px rgba(0,0,0,0.08);
+}
+
+.article-cover {
+  width: 100%;
+  height: 400px;
+  object-fit: cover;
+}
+
+.article-header {
+  padding: 30px;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.article-category {
+  display: inline-block;
+  padding: 6px 16px;
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  color: white;
+  font-size: 13px;
+  font-weight: 500;
+  border-radius: 20px;
+  margin-bottom: 16px;
+}
+
+.article-title {
+  font-size: 32px;
+  font-weight: 700;
+  color: #1f2937;
+  line-height: 1.4;
+  margin-bottom: 20px;
+}
+
+.article-meta {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.meta-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: #6b7280;
+}
+
+.meta-item i {
+  font-size: 16px;
+}
+
+.article-body {
+  padding: 30px;
+}
+
+.article-content {
+  font-size: 16px;
+  line-height: 1.8;
+  color: #374151;
+}
+
+.article-content p {
+  margin-bottom: 16px;
+}
+
+.article-content img {
+  max-width: 100%;
+  border-radius: 12px;
+  margin: 20px 0;
+}
+
+.article-content h2 {
+  font-size: 24px;
+  font-weight: 600;
+  color: #1f2937;
+  margin: 32px 0 16px;
+  padding-left: 16px;
+  border-left: 4px solid #6366f1;
+}
+
+.article-content h3 {
+  font-size: 20px;
+  font-weight: 600;
+  color: #1f2937;
+  margin: 24px 0 12px;
+}
+
+.article-content pre {
+  background: #1f2937;
+  color: #e5e7eb;
+  padding: 20px;
+  border-radius: 12px;
+  overflow-x: auto;
+  margin: 20px 0;
+}
+
+.article-content code {
+  font-family: 'Consolas', 'Monaco', monospace;
+  font-size: 14px;
+}
+
+.article-content blockquote {
+  background: #f3f4f6;
+  padding: 20px 24px;
+  border-left: 4px solid #6366f1;
+  border-radius: 0 12px 12px 0;
+  margin: 20px 0;
+  font-style: italic;
+  color: #4b5563;
+}
+
+/* 操作栏 */
+.article-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 30px;
+  border-top: 1px solid #f3f4f6;
+}
+
+.action-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 32px;
+  background: #f9fafb;
+  border: none;
+  border-radius: 16px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.action-btn:hover {
+  background: #f3f4f6;
+  transform: translateY(-2px);
+}
+
+.action-btn.active {
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  color: white;
+}
+
+.action-btn i {
+  font-size: 28px;
+}
+
+.action-btn span {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.action-btn .count {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+/* 评论区 */
+.comments-section {
+  background: white;
+  border-radius: 20px;
+  padding: 30px;
+  margin-top: 30px;
+  box-shadow: 0 4px 30px rgba(0,0,0,0.08);
+}
+
+.section-title {
+  font-size: 22px;
+  font-weight: 600;
+  color: #1f2937;
+  margin-bottom: 24px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.section-title .count {
+  font-size: 14px;
+  color: #6b7280;
+  font-weight: normal;
+}
+
+.comment-form {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 30px;
+}
+
+.comment-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.comment-input-wrapper {
+  flex: 1;
+}
+
+.comment-textarea {
+  width: 100%;
+  height: 100px;
+  padding: 16px;
+  border: 2px solid #e5e7eb;
+  border-radius: 16px;
+  font-size: 14px;
+  resize: none;
+  outline: none;
+  transition: all 0.3s ease;
+}
+
+.comment-textarea:focus {
+  border-color: #6366f1;
+  box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+}
+
+.comment-submit {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 12px;
+}
+
+.submit-btn {
+  padding: 10px 24px;
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  color: white;
+  border: none;
+  border-radius: 25px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.submit-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+}
+
+/* 评论列表 */
+.comment-list {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.comment-item {
+  display: flex;
+  gap: 16px;
+  padding: 20px;
+  background: #f9fafb;
+  border-radius: 16px;
+}
+
+.comment-user-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.comment-body {
+  flex: 1;
+}
+
+.comment-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.comment-user-name {
+  font-size: 15px;
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.comment-time {
+  font-size: 12px;
+  color: #9ca3af;
+}
+
+.comment-text {
+  font-size: 14px;
+  color: #4b5563;
+  line-height: 1.6;
+}
+
+.comment-actions {
+  display: flex;
+  gap: 16px;
+  margin-top: 12px;
+}
+
+.comment-action-btn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  color: #9ca3af;
+  cursor: pointer;
+  transition: color 0.3s ease;
+}
+
+.comment-action-btn:hover {
+  color: #6366f1;
+}
+
+/* 侧边栏 */
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.sidebar-card {
+  background: white;
+  border-radius: 20px;
+  padding: 24px;
+  box-shadow: 0 4px 30px rgba(0,0,0,0.08);
+}
+
+.sidebar-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #1f2937;
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid #f3f4f6;
+}
+
+/* 作者卡片 */
+.author-card {
+  text-align: center;
+}
+
+.author-avatar {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin-bottom: 16px;
+  border: 4px solid #f3f4f6;
+}
+
+.author-name {
+  font-size: 20px;
+  font-weight: 600;
+  color: #1f2937;
+  margin-bottom: 4px;
+}
+
+.author-title {
+  font-size: 14px;
+  color: #6b7280;
+  margin-bottom: 16px;
+}
+
+.author-stats {
+  display: flex;
+  justify-content: center;
+  gap: 32px;
+  margin-bottom: 20px;
+}
+
+.author-stat {
+  text-align: center;
+}
+
+.author-stat-value {
+  font-size: 22px;
+  font-weight: 700;
+  color: #1f2937;
+}
+
+.author-stat-label {
+  font-size: 12px;
+  color: #9ca3af;
+}
+
+.follow-btn {
+  width: 100%;
+  padding: 12px;
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  color: white;
+  border: none;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.follow-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+}
+
+.follow-btn.followed {
+  background: #f3f4f6;
+  color: #6b7280;
+}
+
+/* 相关文章 */
+.related-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.related-item {
+  display: flex;
+  gap: 12px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.related-item:hover .related-title {
+  color: #6366f1;
+}
+
+.related-cover {
+  width: 80px;
+  height: 60px;
+  border-radius: 8px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.related-info {
+  flex: 1;
+}
+
+.related-title {
+  font-size: 14px;
+  font-weight: 500;
+  color: #1f2937;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  transition: color 0.3s ease;
+}
+
+.related-meta {
+  font-size: 12px;
+  color: #9ca3af;
+  margin-top: 4px;
+}
+
+/* 目录导航 */
+.toc-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.toc-item {
+  padding: 8px 12px;
+  font-size: 14px;
+  color: #6b7280;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border-left: 3px solid transparent;
+}
+
+.toc-item:hover {
+  background: #f3f4f6;
+  color: #1f2937;
+}
+
+.toc-item.active {
+  background: #eef2ff;
+  color: #6366f1;
+  border-left-color: #6366f1;
+}
+
+/* 响应式 */
+@media (max-width: 1024px) {
+  .content-layout {
+    grid-template-columns: 1fr;
+  }
+  
+  .sidebar {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+  }
+  
+  .article-cover {
+    height: 300px;
+  }
+}
+
+@media (max-width: 768px) {
+  .sidebar {
+    grid-template-columns: 1fr;
+  }
+  
+  .article-title {
+    font-size: 24px;
+  }
+  
+  .article-cover {
+    height: 200px;
+  }
+  
+  .article-actions {
+    flex-wrap: wrap;
+  }
+  
+  .action-btn {
+    flex: 1;
+    min-width: 80px;
+  }
+}
+</style>
+<body>
+  <div id="app" class="page-container">
+    <div class="content-layout">
+      <!-- 文章主体 -->
+      <div class="article-main">
+        <img class="article-cover" :src="article.tupian ? baseUrl + article.tupian : '../../img/default-article.jpg'" alt="">
+        
+        <div class="article-header">
+          <span class="article-category">{{ article.wenzhangfenlei || '技术文章' }}</span>
+          <h1 class="article-title">{{ article.biaoti }}</h1>
+          <div class="article-meta">
+            <div class="meta-item">
+              <i class="layui-icon layui-icon-user"></i>
+              <span>{{ article.bozhuXingming || '匿名博主' }}</span>
+            </div>
+            <div class="meta-item">
+              <i class="layui-icon layui-icon-date"></i>
+              <span>{{ article.addtime }}</span>
+            </div>
+            <div class="meta-item">
+              <i class="layui-icon layui-icon-eye"></i>
+              <span>{{ article.thumbsupnum || 0 }} 阅读</span>
+            </div>
+            <div class="meta-item">
+              <i class="layui-icon layui-icon-dialogue"></i>
+              <span>{{ comments.length }} 评论</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="article-body">
+          <div class="article-content" v-html="article.neirong || article.jianjie || '暂无内容'"></div>
+        </div>
+
+        <div class="article-actions">
+          <button class="action-btn" :class="{ active: isLiked }" @click="toggleLike">
+            <i class="layui-icon layui-icon-praise"></i>
+            <span class="count">{{ article.crazilynum || 0 }}</span>
+            <span>{{ isLiked ? '已点赞' : '点赞' }}</span>
+          </button>
+          <button class="action-btn" :class="{ active: isCollected }" @click="toggleCollect">
+            <i class="layui-icon layui-icon-star"></i>
+            <span class="count">{{ collectCount }}</span>
+            <span>{{ isCollected ? '已收藏' : '收藏' }}</span>
+          </button>
+          <button class="action-btn" @click="shareArticle">
+            <i class="layui-icon layui-icon-share"></i>
+            <span>分享</span>
+          </button>
+        </div>
+
+        <!-- 评论区 -->
+        <div class="comments-section">
+          <div class="section-title">
+            💬 评论区 <span class="count">({{ comments.length }}条)</span>
+          </div>
+          
+          <div class="comment-form">
+            <img class="comment-avatar" :src="userAvatar" alt="">
+            <div class="comment-input-wrapper">
+              <textarea class="comment-textarea" v-model="commentText" placeholder="说点什么吧..."></textarea>
+              <div class="comment-submit">
+                <button class="submit-btn" @click="submitComment">发表评论</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="comment-list">
+            <div class="comment-item" v-for="(item, index) in comments" :key="index">
+              <img class="comment-user-avatar" :src="item.avatar || '../../img/default-avatar.png'" alt="">
+              <div class="comment-body">
+                <div class="comment-header">
+                  <span class="comment-user-name">{{ item.nickname || '匿名用户' }}</span>
+                  <span class="comment-time">{{ item.addtime }}</span>
+                </div>
+                <div class="comment-text">{{ item.content }}</div>
+                <div class="comment-actions">
+                  <span class="comment-action-btn"><i class="layui-icon layui-icon-praise"></i> {{ item.likeCount || 0 }}</span>
+                  <span class="comment-action-btn"><i class="layui-icon layui-icon-dialogue"></i> 回复</span>
+                </div>
+              </div>
+            </div>
+            
+            <div class="comment-item" v-if="comments.length === 0">
+              <div class="comment-body" style="text-align: center; color: #9ca3af; padding: 40px 0;">
+                暂无评论，快来抢沙发吧~
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 侧边栏 -->
+      <div class="sidebar">
+        <!-- 作者卡片 -->
+        <div class="sidebar-card author-card">
+          <img class="author-avatar" :src="author.touxiang ? baseUrl + author.touxiang : '../../img/default-avatar.png'" alt="">
+          <div class="author-name">{{ author.xingming || '博主' }}</div>
+          <div class="author-title">{{ author.jianjie || '热爱分享的技术人' }}</div>
+          <div class="author-stats">
+            <div class="author-stat">
+              <div class="author-stat-value">{{ author.articleCount || 0 }}</div>
+              <div class="author-stat-label">文章</div>
+            </div>
+            <div class="author-stat">
+              <div class="author-stat-value">{{ author.followerCount || 0 }}</div>
+              <div class="author-stat-label">粉丝</div>
+            </div>
+            <div class="author-stat">
+              <div class="author-stat-value">{{ author.likeCount || 0 }}</div>
+              <div class="author-stat-label">获赞</div>
+            </div>
+          </div>
+          <button class="follow-btn" :class="{ followed: isFollowed }" @click="toggleFollow">
+            {{ isFollowed ? '已关注' : '+ 关注作者' }}
+          </button>
+        </div>
+
+        <!-- 相关推荐 -->
+        <div class="sidebar-card">
+          <div class="sidebar-title">📖 相关推荐</div>
+          <div class="related-list">
+            <div class="related-item" v-for="(item, index) in relatedArticles" :key="index" @click="toDetail(item)">
+              <img class="related-cover" :src="item.tupian ? baseUrl + item.tupian : '../../img/default-article.jpg'" alt="">
+              <div class="related-info">
+                <div class="related-title">{{ item.biaoti }}</div>
+                <div class="related-meta">{{ item.thumbsupnum || 0 }} 阅读</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 文章目录 -->
+        <div class="sidebar-card" style="position: sticky; top: 20px;">
+          <div class="sidebar-title">📑 目录导航</div>
+          <div class="toc-list">
+            <div class="toc-item" v-for="(item, index) in tocList" :key="index" :class="{ active: activeToc === index }" @click="scrollToSection(index)">
+              {{ item }}
+            </div>
+            <div class="toc-item" v-if="tocList.length === 0">暂无目录</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../layui/layui.js"></script>
+  <script src="../../js/vue.js"></script>
+  <script src="../../js/config.js"></script>
+  <script src="../../modules/config.js"></script>
+  <script src="../../js/utils.js"></script>
+  <script>
+    var baseUrl = 'http://localhost:8080/springboot45y5d/';
+    
+    // 获取URL参数
+    function getQueryParam(name) {
+      var urlParams = new URLSearchParams(window.location.search);
+      return urlParams.get(name);
+    }
+    
+    var vue = new Vue({
+      el: '#app',
+      data: {
+        baseUrl: baseUrl,
+        articleId: getQueryParam('id'),
+        article: {},
+        author: {},
+        comments: [],
+        relatedArticles: [],
+        tocList: [],
+        activeToc: 0,
+        isLiked: false,
+        isCollected: false,
+        isFollowed: false,
+        collectCount: 0,
+        commentText: '',
+        userAvatar: '../../img/default-avatar.png'
+      },
+      created() {
+        this.loadArticle();
+        this.loadComments();
+        this.checkUserStatus();
+      },
+      methods: {
+        loadArticle() {
+          var that = this;
+          if (!this.articleId) {
+            layui.layer.msg('文章不存在');
+            return;
+          }
+          
+          layui.use(['http'], function() {
+            var http = layui.http;
+            http.request('bozhuwenzhang/detail/' + that.articleId, 'get', {}, function(res) {
+              that.article = res.data || {};
+              document.title = that.article.biaoti + ' - AI进修者平台';
+              
+              // 加载作者信息
+              if (that.article.bozhuId) {
+                that.loadAuthor(that.article.bozhuId);
+              }
+              
+              // 加载相关文章
+              that.loadRelated();
+              
+              // 生成目录
+              that.generateToc();
+            });
+          });
+        },
+        loadAuthor(authorId) {
+          var that = this;
+          layui.use(['http'], function() {
+            var http = layui.http;
+            http.request('bozhu/detail/' + authorId, 'get', {}, function(res) {
+              that.author = res.data || {};
+            });
+          });
+        },
+        loadComments() {
+          var that = this;
+          layui.use(['http'], function() {
+            var http = layui.http;
+            http.request('discussbozhuwenzhang/list', 'get', { refid: that.articleId, page: 1, limit: 50 }, function(res) {
+              that.comments = res.data.list || [];
+            });
+          });
+        },
+        loadRelated() {
+          var that = this;
+          layui.use(['http'], function() {
+            var http = layui.http;
+            http.request('bozhuwenzhang/list', 'get', { 
+              wenzhangfenlei: that.article.wenzhangfenlei,
+              page: 1, 
+              limit: 5 
+            }, function(res) {
+              that.relatedArticles = (res.data.list || []).filter(function(item) {
+                return item.id != that.articleId;
+              }).slice(0, 4);
+            });
+          });
+        },
+        generateToc() {
+          // 简单目录生成
+          this.tocList = ['文章简介', '正文内容', '总结'];
+        },
+        checkUserStatus() {
+          // 检查登录状态和收藏状态
+          var userTable = localStorage.getItem('userTable');
+          if (userTable) {
+            this.userAvatar = '../../img/default-avatar.png';
+          }
+        },
+        toggleLike() {
+          var that = this;
+          if (!localStorage.getItem('Token')) {
+            layui.layer.msg('请先登录');
+            return;
+          }
+          
+          layui.use(['http'], function() {
+            var http = layui.http;
+            var action = that.isLiked ? 'bozhuwenzhang/thumbsdown/' : 'bozhuwenzhang/thumbsup/';
+            http.request(action + that.articleId, 'get', {}, function(res) {
+              that.isLiked = !that.isLiked;
+              if (that.isLiked) {
+                that.article.crazilynum = (that.article.crazilynum || 0) + 1;
+                layui.layer.msg('点赞成功！', { icon: 1 });
+              } else {
+                that.article.crazilynum = Math.max(0, (that.article.crazilynum || 1) - 1);
+              }
+            });
+          });
+        },
+        toggleCollect() {
+          var that = this;
+          if (!localStorage.getItem('Token')) {
+            layui.layer.msg('请先登录');
+            return;
+          }
+          
+          layui.use(['http'], function() {
+            var http = layui.http;
+            if (that.isCollected) {
+              // 取消收藏
+              that.isCollected = false;
+              that.collectCount = Math.max(0, that.collectCount - 1);
+              layui.layer.msg('已取消收藏');
+            } else {
+              // 添加收藏
+              http.request('storeup/add', 'post', {
+                tablename: 'bozhuwenzhang',
+                refid: that.articleId,
+                name: that.article.biaoti,
+                picture: that.article.tupian
+              }, function(res) {
+                that.isCollected = true;
+                that.collectCount++;
+                layui.layer.msg('收藏成功！', { icon: 1 });
+              });
+            }
+          });
+        },
+        toggleFollow() {
+          if (!localStorage.getItem('Token')) {
+            layui.layer.msg('请先登录');
+            return;
+          }
+          this.isFollowed = !this.isFollowed;
+          layui.layer.msg(this.isFollowed ? '关注成功！' : '已取消关注', { icon: 1 });
+        },
+        shareArticle() {
+          // 复制链接
+          var url = window.location.href;
+          navigator.clipboard.writeText(url).then(function() {
+            layui.layer.msg('链接已复制到剪贴板！', { icon: 1 });
+          }).catch(function() {
+            layui.layer.prompt({
+              title: '复制以下链接分享',
+              value: url,
+              formType: 0
+            });
+          });
+        },
+        submitComment() {
+          var that = this;
+          if (!localStorage.getItem('Token')) {
+            layui.layer.msg('请先登录');
+            return;
+          }
+          
+          if (!this.commentText.trim()) {
+            layui.layer.msg('请输入评论内容');
+            return;
+          }
+          
+          layui.use(['http'], function() {
+            var http = layui.http;
+            http.request('discussbozhuwenzhang/add', 'post', {
+              refid: that.articleId,
+              content: that.commentText
+            }, function(res) {
+              layui.layer.msg('评论成功！', { icon: 1 });
+              that.commentText = '';
+              that.loadComments();
+            });
+          });
+        },
+        scrollToSection(index) {
+          this.activeToc = index;
+          // 滚动到对应位置
+        },
+        toDetail(item) {
+          window.location.href = 'detail.html?id=' + item.id;
+        }
+      }
+    });
+  </script>
+</body>
+</html>

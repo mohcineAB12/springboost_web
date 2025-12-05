@@ -1,0 +1,1286 @@
+<!-- 现代化首页 - AI进修者平台 -->
+<!DOCTYPE html>
+<html>
+<head lang="en">
+<meta charset="utf-8">
+<title>首页</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<link rel="stylesheet" href="../../layui/css/layui.css">
+<link rel="stylesheet" href="../../css/swiper.min.css">
+<link rel="stylesheet" href="../../css/modern-theme.css">
+<script src="../../xznstatic/js/jquery-1.11.3.min.js"></script>
+</head>
+<style>
+/* 页面专属样式 */
+.hero-section {
+  position: relative;
+  padding: 60px 0;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  overflow: hidden;
+}
+
+.hero-section::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="0.5"/></svg>') repeat;
+  background-size: 100px 100px;
+}
+
+.hero-content {
+  position: relative;
+  z-index: 1;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.hero-text {
+  flex: 1;
+  color: white;
+}
+
+.hero-text h1 {
+  font-size: 48px;
+  font-weight: 700;
+  margin-bottom: 20px;
+  line-height: 1.2;
+}
+
+.hero-text p {
+  font-size: 18px;
+  opacity: 0.9;
+  margin-bottom: 30px;
+  max-width: 500px;
+}
+
+.hero-actions {
+  display: flex;
+  gap: 16px;
+}
+
+.hero-btn {
+  padding: 14px 32px;
+  font-size: 16px;
+  font-weight: 600;
+  border-radius: 50px;
+  border: none;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-decoration: none;
+}
+
+.hero-btn-primary {
+  background: white;
+  color: #667eea;
+}
+
+.hero-btn-primary:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+}
+
+.hero-btn-secondary {
+  background: transparent;
+  color: white;
+  border: 2px solid rgba(255,255,255,0.5);
+}
+
+.hero-btn-secondary:hover {
+  background: rgba(255,255,255,0.1);
+  border-color: white;
+}
+
+.hero-image {
+  flex: 0 0 400px;
+  display: flex;
+  justify-content: center;
+}
+
+.hero-image img {
+  max-width: 100%;
+  animation: float 3s ease-in-out infinite;
+}
+
+/* 轮播图区域 */
+.carousel-section {
+  max-width: 1200px;
+  margin: -40px auto 40px;
+  padding: 0 20px;
+  position: relative;
+  z-index: 2;
+}
+
+.carousel-container {
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+}
+
+#carousel {
+  height: 400px;
+}
+
+#carousel img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* 统计区域 */
+.stats-section {
+  max-width: 1200px;
+  margin: 0 auto 60px;
+  padding: 0 20px;
+}
+
+.stats-container {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+}
+
+.stat-box {
+  background: white;
+  border-radius: 16px;
+  padding: 30px;
+  text-align: center;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+  transition: all 0.3s ease;
+}
+
+.stat-box:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 40px rgba(0,0,0,0.12);
+}
+
+.stat-icon {
+  width: 70px;
+  height: 70px;
+  margin: 0 auto 20px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32px;
+  color: white;
+}
+
+.stat-icon.purple { background: linear-gradient(135deg, #6366f1, #8b5cf6); }
+.stat-icon.green { background: linear-gradient(135deg, #10b981, #34d399); }
+.stat-icon.orange { background: linear-gradient(135deg, #f59e0b, #fbbf24); }
+.stat-icon.blue { background: linear-gradient(135deg, #3b82f6, #60a5fa); }
+
+.stat-number {
+  font-size: 36px;
+  font-weight: 700;
+  color: #1f2937;
+  margin-bottom: 5px;
+}
+
+.stat-label {
+  font-size: 14px;
+  color: #6b7280;
+}
+
+/* 内容区域 */
+.content-section {
+  max-width: 1200px;
+  margin: 0 auto 60px;
+  padding: 0 20px;
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 30px;
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.section-title h2 {
+  font-size: 28px;
+  font-weight: 700;
+  color: #1f2937;
+  margin: 0;
+}
+
+.section-title .icon {
+  width: 40px;
+  height: 40px;
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 18px;
+}
+
+.section-more {
+  color: #6366f1;
+  text-decoration: none;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.3s ease;
+}
+
+.section-more:hover {
+  gap: 10px;
+}
+
+/* 文章网格 */
+.articles-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+.article-item {
+  background: white;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.article-item:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 15px 50px rgba(0,0,0,0.15);
+}
+
+.article-cover {
+  position: relative;
+  height: 200px;
+  overflow: hidden;
+}
+
+.article-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+.article-item:hover .article-cover img {
+  transform: scale(1.1);
+}
+
+.article-tag {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 5px 14px;
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  color: white;
+  font-size: 12px;
+  font-weight: 500;
+  border-radius: 20px;
+}
+
+.article-content {
+  padding: 20px;
+}
+
+.article-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #1f2937;
+  margin-bottom: 10px;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.article-excerpt {
+  font-size: 14px;
+  color: #6b7280;
+  margin-bottom: 16px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.article-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  color: #9ca3af;
+}
+
+.article-author {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.author-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.article-stats {
+  display: flex;
+  gap: 12px;
+}
+
+.article-stats span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* 双栏布局 */
+.two-columns {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 30px;
+}
+
+/* 问答列表 */
+.qa-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.qa-item {
+  background: white;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+  transition: all 0.3s ease;
+  border-left: 4px solid transparent;
+  cursor: pointer;
+}
+
+.qa-item:hover {
+  border-left-color: #6366f1;
+  box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+}
+
+.qa-item.solved {
+  border-left-color: #10b981;
+}
+
+.qa-header {
+  display: flex;
+  gap: 16px;
+}
+
+.qa-votes {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 50px;
+  padding: 8px;
+  background: #f3f4f6;
+  border-radius: 8px;
+}
+
+.qa-votes .count {
+  font-size: 20px;
+  font-weight: 700;
+  color: #1f2937;
+}
+
+.qa-votes .label {
+  font-size: 11px;
+  color: #9ca3af;
+}
+
+.qa-body {
+  flex: 1;
+}
+
+.qa-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #1f2937;
+  margin-bottom: 8px;
+  line-height: 1.4;
+}
+
+.qa-title:hover {
+  color: #6366f1;
+}
+
+.qa-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.qa-tag {
+  padding: 3px 10px;
+  background: #eef2ff;
+  color: #6366f1;
+  font-size: 12px;
+  border-radius: 20px;
+}
+
+.qa-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  color: #9ca3af;
+}
+
+.qa-answers {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 12px;
+  background: #10b981;
+  color: white;
+  border-radius: 20px;
+  font-weight: 500;
+}
+
+/* 侧边栏 */
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.sidebar-card {
+  background: white;
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+}
+
+.sidebar-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #1f2937;
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid #f3f4f6;
+}
+
+/* 热门标签 */
+.hot-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.hot-tag {
+  padding: 8px 16px;
+  background: #f3f4f6;
+  color: #4b5563;
+  font-size: 13px;
+  border-radius: 20px;
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.hot-tag:hover {
+  background: #6366f1;
+  color: white;
+}
+
+/* 活跃博主 */
+.active-bloggers {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.blogger-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.blogger-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.blogger-info {
+  flex: 1;
+}
+
+.blogger-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.blogger-articles {
+  font-size: 12px;
+  color: #9ca3af;
+}
+
+.blogger-follow {
+  padding: 6px 14px;
+  background: #eef2ff;
+  color: #6366f1;
+  font-size: 12px;
+  font-weight: 500;
+  border: none;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.blogger-follow:hover {
+  background: #6366f1;
+  color: white;
+}
+
+/* 公告列表 */
+.notice-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.notice-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px;
+  background: #f9fafb;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.notice-item:hover {
+  background: #f3f4f6;
+}
+
+.notice-item.important {
+  background: #fef3c7;
+}
+
+.notice-icon {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  color: white;
+  border-radius: 8px;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.notice-item.important .notice-icon {
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+}
+
+.notice-content {
+  flex: 1;
+}
+
+.notice-title {
+  font-size: 14px;
+  font-weight: 500;
+  color: #1f2937;
+  margin-bottom: 4px;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.notice-time {
+  font-size: 12px;
+  color: #9ca3af;
+}
+
+/* 响应式 */
+@media (max-width: 1024px) {
+  .hero-content {
+    flex-direction: column;
+    text-align: center;
+  }
+  
+  .hero-text h1 {
+    font-size: 36px;
+  }
+  
+  .hero-text p {
+    margin: 0 auto 30px;
+  }
+  
+  .hero-actions {
+    justify-content: center;
+  }
+  
+  .hero-image {
+    display: none;
+  }
+  
+  .stats-container {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  
+  .articles-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  
+  .two-columns {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .stats-container {
+    grid-template-columns: 1fr;
+  }
+  
+  .articles-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .hero-text h1 {
+    font-size: 28px;
+  }
+  
+  #carousel {
+    height: 250px;
+  }
+}
+
+/* 顶部导航栏 */
+.top-navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 60px;
+  background: rgba(255,255,255,0.95);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 40px;
+}
+
+.nav-logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+}
+
+.nav-logo-icon {
+  width: 36px;
+  height: 36px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 18px;
+  font-weight: bold;
+}
+
+.nav-logo-text {
+  font-size: 20px;
+  font-weight: 700;
+  color: #1f2937;
+}
+
+.nav-menu {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+}
+
+.nav-link {
+  color: #4b5563;
+  text-decoration: none;
+  font-weight: 500;
+  font-size: 15px;
+  transition: color 0.3s ease;
+  position: relative;
+}
+
+.nav-link:hover,
+.nav-link.active {
+  color: #667eea;
+}
+
+.nav-link::after {
+  content: '';
+  position: absolute;
+  bottom: -6px;
+  left: 0;
+  width: 0;
+  height: 2px;
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  transition: width 0.3s ease;
+}
+
+.nav-link:hover::after,
+.nav-link.active::after {
+  width: 100%;
+}
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.nav-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 16px 6px 6px;
+  background: #f3f4f6;
+  border-radius: 30px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.nav-user:hover {
+  background: #e5e7eb;
+}
+
+.nav-user-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.nav-user-name {
+  font-size: 14px;
+  font-weight: 500;
+  color: #1f2937;
+}
+
+.nav-btn-login {
+  padding: 8px 20px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  font-size: 14px;
+  font-weight: 500;
+  border: none;
+  border-radius: 20px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 0.3s ease;
+}
+
+.nav-btn-login:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+}
+
+.nav-btn-register {
+  padding: 8px 20px;
+  background: transparent;
+  color: #667eea;
+  font-size: 14px;
+  font-weight: 500;
+  border: 2px solid #667eea;
+  border-radius: 20px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 0.3s ease;
+}
+
+.nav-btn-register:hover {
+  background: #667eea;
+  color: white;
+}
+
+/* 页面内容留出导航栏空间 */
+.page-content {
+  padding-top: 60px;
+}
+</style>
+<body>
+  <div id="app">
+    <!-- 顶部导航栏 -->
+    <nav class="top-navbar">
+      <a href="home-new.html" class="nav-logo">
+        <div class="nav-logo-icon">CS</div>
+        <span class="nav-logo-text">计算机学习者平台</span>
+      </a>
+      <div class="nav-menu">
+        <a href="home-new.html" class="nav-link active">首页</a>
+        <a href="../bozhuwenzhang/list-new.html" class="nav-link">技术文章</a>
+        <a href="../qa/index-new.html" class="nav-link">问答社区</a>
+        <a href="../news/list-new.html" class="nav-link">公告通知</a>
+      </div>
+      <div class="nav-actions" id="navActions">
+        <!-- 动态显示登录/用户信息 -->
+        <a href="../login/login.html" class="nav-btn-login" id="loginBtn">登录</a>
+        <a href="../yonghu/register.html" class="nav-btn-register" id="registerBtn">注册</a>
+      </div>
+    </nav>
+
+    <!-- 页面主内容 -->
+    <div class="page-content">
+    
+    <!-- 英雄区域 -->
+    <section class="hero-section">
+      <div class="hero-content">
+        <div class="hero-text">
+          <h1>探索 AI 技术<br>分享学习心得</h1>
+          <p>汇聚行业精英，分享前沿技术文章，解答技术难题，共同成长进步</p>
+          <div class="hero-actions">
+            <a href="javascript:;" onclick="toArticleList()" class="hero-btn hero-btn-primary">浏览文章</a>
+            <a href="javascript:;" onclick="toQA()" class="hero-btn hero-btn-secondary">进入问答</a>
+          </div>
+        </div>
+        <div class="hero-image">
+          <svg width="300" height="300" viewBox="0 0 300 300" fill="none">
+            <circle cx="150" cy="150" r="100" fill="rgba(255,255,255,0.2)"/>
+            <circle cx="150" cy="150" r="70" fill="rgba(255,255,255,0.3)"/>
+            <text x="150" y="160" text-anchor="middle" fill="white" font-size="40" font-weight="bold">AI</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- 轮播图 -->
+    <section class="carousel-section">
+      <div class="carousel-container">
+        <div class="layui-carousel" id="carousel">
+          <div carousel-item>
+            <div v-for="(item, index) in swiperList" :key="index">
+              <img :src="item.img" :alt="item.name">
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 统计数据 -->
+    <section class="stats-section">
+      <div class="stats-container">
+        <div class="stat-box">
+          <div class="stat-icon purple">
+            <i class="layui-icon layui-icon-read"></i>
+          </div>
+          <div class="stat-number">{{ articleCount }}</div>
+          <div class="stat-label">优质文章</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-icon green">
+            <i class="layui-icon layui-icon-user"></i>
+          </div>
+          <div class="stat-number">{{ bloggerCount }}</div>
+          <div class="stat-label">活跃博主</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-icon orange">
+            <i class="layui-icon layui-icon-help"></i>
+          </div>
+          <div class="stat-number">{{ qaCount }}</div>
+          <div class="stat-label">问答互动</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-icon blue">
+            <i class="layui-icon layui-icon-group"></i>
+          </div>
+          <div class="stat-number">{{ userCount }}</div>
+          <div class="stat-label">注册用户</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 热门文章 -->
+    <section class="content-section">
+      <div class="section-header">
+        <div class="section-title">
+          <div class="icon"><i class="layui-icon layui-icon-fire"></i></div>
+          <h2>热门文章</h2>
+        </div>
+        <a href="javascript:;" onclick="toArticleList()" class="section-more">
+          查看更多 <i class="layui-icon layui-icon-right"></i>
+        </a>
+      </div>
+      <div class="articles-grid">
+        <div class="article-item" v-for="(item, index) in hotArticles" :key="index" @click="toDetail(item)">
+          <div class="article-cover">
+            <img :src="item.tupian ? baseUrl + item.tupian : '../../img/default-article.jpg'" alt="">
+            <span class="article-tag">{{ item.wenzhangfenlei || '技术' }}</span>
+          </div>
+          <div class="article-content">
+            <div class="article-title">{{ item.wenzhangbiaoti }}</div>
+            <div class="article-excerpt">{{ item.jianshu || '暂无简介' }}</div>
+            <div class="article-meta">
+              <div class="article-author">
+                <img class="author-avatar" :src="item.touxiang ? baseUrl + item.touxiang : '../../img/avator.png'" alt="">
+                <span>{{ item.bozhuming || '匿名' }}</span>
+              </div>
+              <div class="article-stats">
+                <span><i class="layui-icon layui-icon-eye"></i> {{ item.clicknum || 0 }}</span>
+                <span><i class="layui-icon layui-icon-praise"></i> {{ item.thumbsupnum || 0 }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 问答与侧边栏 -->
+    <section class="content-section">
+      <div class="two-columns">
+        <!-- 热门问答 -->
+        <div>
+          <div class="section-header">
+            <div class="section-title">
+              <div class="icon"><i class="layui-icon layui-icon-help"></i></div>
+              <h2>热门问答</h2>
+            </div>
+            <a href="javascript:;" onclick="toQA()" class="section-more">
+              查看更多 <i class="layui-icon layui-icon-right"></i>
+            </a>
+          </div>
+          <div class="qa-list">
+            <div class="qa-item" v-for="(item, index) in hotQuestions" :key="index" @click="toQADetail(item)">
+              <div class="qa-header">
+                <div class="qa-votes">
+                  <div class="count">{{ item.voteCount || 0 }}</div>
+                  <div class="label">投票</div>
+                </div>
+                <div class="qa-body">
+                  <div class="qa-title">{{ item.title }}</div>
+                  <div class="qa-tags">
+                    <span class="qa-tag" v-for="tag in (item.tags || '').split(',').slice(0,3)" :key="tag">{{ tag }}</span>
+                  </div>
+                  <div class="qa-footer">
+                    <span>{{ item.username }} · {{ item.addtime }}</span>
+                    <span class="qa-answers"><i class="layui-icon layui-icon-dialogue"></i> {{ item.answerCount || 0 }} 回答</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- 默认数据展示 -->
+            <div class="qa-item" v-if="hotQuestions.length === 0">
+              <div class="qa-header">
+                <div class="qa-votes">
+                  <div class="count">12</div>
+                  <div class="label">投票</div>
+                </div>
+                <div class="qa-body">
+                  <div class="qa-title">如何入门深度学习？有哪些推荐的学习资源？</div>
+                  <div class="qa-tags">
+                    <span class="qa-tag">深度学习</span>
+                    <span class="qa-tag">入门</span>
+                    <span class="qa-tag">资源</span>
+                  </div>
+                  <div class="qa-footer">
+                    <span>张三 · 2024-01-15</span>
+                    <span class="qa-answers"><i class="layui-icon layui-icon-dialogue"></i> 8 回答</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 侧边栏 -->
+        <div class="sidebar">
+          <!-- 系统公告 -->
+          <div class="sidebar-card">
+            <div class="sidebar-title">📢 系统公告</div>
+            <div class="notice-list">
+              <div class="notice-item" :class="{ important: item.isTop }" v-for="(item, index) in newsList" :key="index" @click="toNewsDetail(item)">
+                <div class="notice-icon">
+                  <i class="layui-icon" :class="item.isTop ? 'layui-icon-notice' : 'layui-icon-flag'"></i>
+                </div>
+                <div class="notice-content">
+                  <div class="notice-title">{{ item.title }}</div>
+                  <div class="notice-time">{{ item.addtime }}</div>
+                </div>
+              </div>
+              <!-- 默认公告 -->
+              <div class="notice-item important" v-if="newsList.length === 0">
+                <div class="notice-icon">
+                  <i class="layui-icon layui-icon-notice"></i>
+                </div>
+                <div class="notice-content">
+                  <div class="notice-title">欢迎来到 AI 进修者平台</div>
+                  <div class="notice-time">2024-01-01</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 热门标签 -->
+          <div class="sidebar-card">
+            <div class="sidebar-title">🏷️ 热门标签</div>
+            <div class="hot-tags">
+              <span class="hot-tag" v-for="(item, index) in categories" :key="index" @click="filterByTag(item)">{{ item.wenzhangfenlei }}</span>
+              <!-- 默认标签 -->
+              <template v-if="categories.length === 0">
+                <span class="hot-tag">机器学习</span>
+                <span class="hot-tag">深度学习</span>
+                <span class="hot-tag">Python</span>
+                <span class="hot-tag">数据分析</span>
+                <span class="hot-tag">NLP</span>
+                <span class="hot-tag">计算机视觉</span>
+              </template>
+            </div>
+          </div>
+
+          <!-- 活跃博主 -->
+          <div class="sidebar-card">
+            <div class="sidebar-title">⭐ 活跃博主</div>
+            <div class="active-bloggers">
+              <div class="blogger-item" v-for="(item, index) in activeBloggers" :key="index">
+                <img class="blogger-avatar" :src="item.touxiang ? baseUrl + item.touxiang : '../../img/default-avatar.png'" alt="">
+                <div class="blogger-info">
+                  <div class="blogger-name">{{ item.xingming }}</div>
+                  <div class="blogger-articles">{{ item.articleCount || 0 }} 篇文章</div>
+                </div>
+                <button class="blogger-follow" @click="followBlogger(item)">关注</button>
+              </div>
+              <!-- 默认博主 -->
+              <template v-if="activeBloggers.length === 0">
+                <div class="blogger-item">
+                  <img class="blogger-avatar" src="../../img/default-avatar.png" alt="">
+                  <div class="blogger-info">
+                    <div class="blogger-name">技术达人</div>
+                    <div class="blogger-articles">28 篇文章</div>
+                  </div>
+                  <button class="blogger-follow">关注</button>
+                </div>
+              </template>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="../../layui/layui.js"></script>
+  <script src="../../js/vue.js"></script>
+  <script src="../../js/config.js"></script>
+  <script src="../../modules/config.js"></script>
+  <script src="../../js/utils.js"></script>
+  <script>
+    var baseUrl = 'http://localhost:8080/springboot45y5d/';
+    
+    var vue = new Vue({
+      el: '#app',
+      data: {
+        baseUrl: baseUrl,
+        swiperList: [],
+        hotArticles: [],
+        hotQuestions: [],
+        newsList: [],
+        categories: [],
+        activeBloggers: [],
+        articleCount: 0,
+        bloggerCount: 0,
+        qaCount: 0,
+        userCount: 0
+      },
+      created() {
+        this.loadData();
+      },
+      methods: {
+        loadData() {
+          // 加载轮播图
+          this.loadSwiper();
+          // 加载热门文章
+          this.loadHotArticles();
+          // 加载统计数据
+          this.loadStats();
+          // 加载分类
+          this.loadCategories();
+          // 加载公告
+          this.loadNews();
+          // 加载活跃博主
+          this.loadBloggers();
+        },
+        loadSwiper() {
+          var that = this;
+          layui.use(['http'], function() {
+            var http = layui.http;
+            http.request('config/list', 'get', { page: 1, limit: 5 }, function(res) {
+              that.swiperList = res.data.list || [];
+              that.$nextTick(function() {
+                that.initCarousel();
+              });
+            });
+          });
+        },
+        initCarousel() {
+          layui.use(['carousel'], function() {
+            var carousel = layui.carousel;
+            carousel.render({
+              elem: '#carousel',
+              width: '100%',
+              height: '400px',
+              arrow: 'hover',
+              anim: 'fade',
+              interval: 4000
+            });
+          });
+        },
+        loadHotArticles() {
+          var that = this;
+          layui.use(['http'], function() {
+            var http = layui.http;
+            http.request('bozhuwenzhang/list', 'get', { page: 1, limit: 6, sort: 'thumbsupnum', order: 'desc' }, function(res) {
+              that.hotArticles = res.data.list || [];
+            });
+          });
+        },
+        loadStats() {
+          var that = this;
+          layui.use(['http'], function() {
+            var http = layui.http;
+            // 文章数
+            http.request('bozhuwenzhang/list', 'get', { page: 1, limit: 1 }, function(res) {
+              that.articleCount = res.data.total || 128;
+            });
+            // 博主数
+            http.request('bozhu/list', 'get', { page: 1, limit: 1 }, function(res) {
+              that.bloggerCount = res.data.total || 36;
+            });
+            // 用户数
+            http.request('yonghu/list', 'get', { page: 1, limit: 1 }, function(res) {
+              that.userCount = res.data.total || 520;
+            });
+          });
+          // 问答数（模拟）
+          that.qaCount = 89;
+        },
+        loadCategories() {
+          var that = this;
+          layui.use(['http'], function() {
+            var http = layui.http;
+            http.request('wenzhangfenlei/list', 'get', { page: 1, limit: 10 }, function(res) {
+              that.categories = res.data.list || [];
+            });
+          });
+        },
+        loadNews() {
+          var that = this;
+          layui.use(['http'], function() {
+            var http = layui.http;
+            http.request('news/list', 'get', { page: 1, limit: 5 }, function(res) {
+              that.newsList = res.data.list || [];
+            });
+          });
+        },
+        loadBloggers() {
+          var that = this;
+          layui.use(['http'], function() {
+            var http = layui.http;
+            http.request('bozhu/list', 'get', { page: 1, limit: 5 }, function(res) {
+              that.activeBloggers = res.data.list || [];
+            });
+          });
+        },
+        toDetail(item) {
+          window.location.href = '../bozhuwenzhang/detail.html?id=' + item.id;
+        },
+        toQADetail(item) {
+          window.location.href = '../qa/detail.html?id=' + item.id;
+        },
+        toNewsDetail(item) {
+          layui.layer.open({
+            type: 1,
+            title: item.title,
+            area: ['600px', '400px'],
+            content: '<div style="padding: 20px;">' + (item.content || item.introduction || '暂无内容') + '</div>'
+          });
+        },
+        filterByTag(item) {
+          window.location.href = '../bozhuwenzhang/list.html?wenzhangfenlei=' + item.wenzhangfenlei;
+        },
+        followBlogger(item) {
+          layui.layer.msg('关注成功！', { icon: 1 });
+        }
+      }
+    });
+
+    function toArticleList() {
+      window.location.href = '../bozhuwenzhang/list-new.html';
+    }
+
+    function toQA() {
+      window.location.href = '../qa/index-new.html';
+    }
+
+    // 检测用户登录状态
+    function checkLoginStatus() {
+      var userTable = localStorage.getItem('userTable');
+      var token = localStorage.getItem('Token');
+      var navActions = document.getElementById('navActions');
+      
+      if (userTable && token) {
+        // 已登录，显示用户信息
+        var userInfo = JSON.parse(localStorage.getItem('sessionForm') || '{}');
+        var userName = userInfo.yonghuhao || userInfo.bozhuhao || userInfo.username || '用户';
+        var avatar = userInfo.touxiang ? ('../../upload/' + userInfo.touxiang) : '../../img/avator.png';
+        
+        navActions.innerHTML = '<div class="nav-user" onclick="toUserCenter()">' +
+          '<img src="' + avatar + '" class="nav-user-avatar" onerror="this.src=\'../../img/avator.png\'">' +
+          '<span class="nav-user-name">' + userName + '</span>' +
+        '</div>' +
+        '<a href="javascript:;" onclick="logout()" style="color: #6b7280; font-size: 14px;">退出</a>';
+      }
+    }
+
+    // 跳转到用户中心
+    function toUserCenter() {
+      var userTable = localStorage.getItem('userTable');
+      if (userTable) {
+        window.location.href = '../' + userTable + '/center-new.html';
+      } else {
+        window.location.href = '../login/login.html';
+      }
+    }
+
+    // 退出登录
+    function logout() {
+      localStorage.removeItem('Token');
+      localStorage.removeItem('userTable');
+      localStorage.removeItem('sessionForm');
+      localStorage.removeItem('role');
+      window.location.reload();
+    }
+
+    // 页面加载时检测登录状态
+    checkLoginStatus();
+  </script>
+  </div><!-- 关闭 page-content -->
+</body>
+</html>

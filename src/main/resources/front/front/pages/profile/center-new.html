@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+    <title>个人中心 - AI进修者平台</title>
+    <link rel="stylesheet" type="text/css" href="../../layui/css/layui.css">
+    <link rel="stylesheet" type="text/css" href="../../xznstatic/css/public.css"/>
+    <!-- ECharts 雷达图 -->
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #269b9e;
+            --bg-dark: #1a1a2e;
+            --card-bg: #ffffff;
+            --text-primary: #333;
+            --text-secondary: #666;
+            --border-color: #eee;
+        }
+        
+        /* 暗黑模式 */
+        .dark-mode {
+            --card-bg: #16213e;
+            --text-primary: #e8e8e8;
+            --text-secondary: #a0a0a0;
+            --border-color: #2a2a4a;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8ed 100%);
+            min-height: 100vh;
+        }
+        
+        .dark-mode body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+        }
+        
+        .profile-container {
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 0 20px;
+        }
+        
+        /* 个人资料卡片 */
+        .profile-header {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            display: flex;
+            align-items: center;
+            gap: 30px;
+        }
+        
+        .avatar-section {
+            position: relative;
+        }
+        
+        .avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid var(--primary-color);
+            box-shadow: 0 4px 15px rgba(38, 155, 158, 0.3);
+        }
+        
+        .avatar-upload {
+            position: absolute;
+            bottom: 5px;
+            right: 5px;
+            width: 32px;
+            height: 32px;
+            background: var(--primary-color);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: white;
+        }
+        
+        .profile-info {
+            flex: 1;
+        }
+        
+        .profile-name {
+            font-size: 28px;
+            font-weight: bold;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+        
+        .profile-bio {
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+        
+        .profile-stats {
+            display: flex;
+            gap: 30px;
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+        
+        .profile-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        /* Tab 样式 */
+        .layui-tab {
+            background: var(--card-bg);
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            overflow: hidden;
+        }
+        
+        .layui-tab-title {
+            border-bottom: 1px solid var(--border-color);
+            background: var(--card-bg);
+            padding: 0 20px;
+        }
+        
+        .layui-tab-title li {
+            color: var(--text-secondary);
+            padding: 15px 25px;
+            font-size: 15px;
+        }
+        
+        .layui-tab-title li.layui-this {
+            color: var(--primary-color);
+            border-bottom-color: var(--primary-color);
+        }
+        
+        .layui-tab-content {
+            padding: 25px;
+        }
+        
+        /* 经历时间轴 */
+        .timeline {
+            position: relative;
+            padding-left: 30px;
+        }
+        
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 10px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(to bottom, var(--primary-color), #e0e0e0);
+        }
+        
+        .timeline-item {
+            position: relative;
+            padding: 20px;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            margin-bottom: 20px;
+            transition: all 0.3s;
+        }
+        
+        .timeline-item:hover {
+            box-shadow: 0 4px 15px rgba(38, 155, 158, 0.15);
+            transform: translateX(5px);
+        }
+        
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -25px;
+            top: 25px;
+            width: 12px;
+            height: 12px;
+            background: var(--primary-color);
+            border-radius: 50%;
+            border: 3px solid white;
+            box-shadow: 0 0 0 3px var(--primary-color);
+        }
+        
+        .timeline-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 10px;
+        }
+        
+        .timeline-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: var(--text-primary);
+        }
+        
+        .timeline-subtitle {
+            font-size: 14px;
+            color: var(--primary-color);
+        }
+        
+        .timeline-date {
+            font-size: 13px;
+            color: var(--text-secondary);
+            background: #f5f5f5;
+            padding: 4px 12px;
+            border-radius: 20px;
+        }
+        
+        .timeline-content {
+            color: var(--text-secondary);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        
+        /* 技能标签 */
+        .skill-section {
+            margin-bottom: 30px;
+        }
+        
+        .skill-category {
+            font-size: 16px;
+            font-weight: bold;
+            color: var(--text-primary);
+            margin-bottom: 15px;
+            padding-left: 10px;
+            border-left: 3px solid var(--primary-color);
+        }
+        
+        .skill-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .skill-tag {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: linear-gradient(135deg, #269b9e 0%, #1a7a7d 100%);
+            color: white;
+            border-radius: 25px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .skill-tag:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(38, 155, 158, 0.4);
+        }
+        
+        .skill-tag .level {
+            display: flex;
+            gap: 2px;
+        }
+        
+        .skill-tag .level span {
+            width: 6px;
+            height: 6px;
+            background: rgba(255,255,255,0.4);
+            border-radius: 50%;
+        }
+        
+        .skill-tag .level span.active {
+            background: white;
+        }
+        
+        /* 雷达图容器 */
+        .radar-chart {
+            width: 100%;
+            height: 350px;
+        }
+        
+        /* 动态表单 */
+        .dynamic-form-item {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            position: relative;
+        }
+        
+        .remove-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 28px;
+            height: 28px;
+            background: #ff5252;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .add-btn {
+            width: 100%;
+            padding: 15px;
+            border: 2px dashed var(--primary-color);
+            background: transparent;
+            color: var(--primary-color);
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 15px;
+            transition: all 0.3s;
+        }
+        
+        .add-btn:hover {
+            background: rgba(38, 155, 158, 0.1);
+        }
+        
+        /* 主题切换按钮 */
+        .theme-toggle {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 50px;
+            height: 50px;
+            background: var(--primary-color);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: white;
+            font-size: 20px;
+            box-shadow: 0 4px 15px rgba(38, 155, 158, 0.4);
+            z-index: 999;
+            transition: all 0.3s;
+        }
+        
+        .theme-toggle:hover {
+            transform: scale(1.1);
+        }
+        
+        /* GitHub 链接样式 */
+        .social-links {
+            display: flex;
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .social-link {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: #f5f5f5;
+            border-radius: 8px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 13px;
+            transition: all 0.3s;
+        }
+        
+        .social-link:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div id="app" class="profile-container">
+        <!-- 个人资料头部 -->
+        <div class="profile-header">
+            <div class="avatar-section">
+                <img :src="userInfo.touxiang || '../../img/default-avatar.png'" class="avatar" alt="头像">
+                <label class="avatar-upload" for="avatarInput">
+                    <i class="layui-icon layui-icon-camera"></i>
+                </label>
+                <input type="file" id="avatarInput" style="display:none" @change="uploadAvatar">
+            </div>
+            <div class="profile-info">
+                <div class="profile-name">{{ userInfo.bozhuming || userInfo.xingming || '用户' }}</div>
+                <div class="profile-bio">{{ userInfo.bio || '这个人很懒，还没有写简介...' }}</div>
+                <div class="profile-stats">
+                    <div class="stat-item">
+                        <div class="stat-value">{{ stats.articleCount || 0 }}</div>
+                        <div class="stat-label">文章</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">{{ stats.followerCount || 0 }}</div>
+                        <div class="stat-label">粉丝</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">{{ stats.followingCount || 0 }}</div>
+                        <div class="stat-label">关注</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">{{ stats.totalViews || 0 }}</div>
+                        <div class="stat-label">阅读量</div>
+                    </div>
+                </div>
+                <div class="social-links">
+                    <a v-if="userInfo.github_url" :href="userInfo.github_url" target="_blank" class="social-link">
+                        <i class="layui-icon layui-icon-link"></i> GitHub
+                    </a>
+                    <a v-if="userInfo.blog_url" :href="userInfo.blog_url" target="_blank" class="social-link">
+                        <i class="layui-icon layui-icon-website"></i> 博客
+                    </a>
+                </div>
+            </div>
+            <div class="profile-actions">
+                <button class="layui-btn layui-btn-primary" @click="editProfile">
+                    <i class="layui-icon layui-icon-edit"></i> 编辑资料
+                </button>
+            </div>
+        </div>
+
+        <!-- Tab 内容 -->
+        <div class="layui-tab layui-tab-brief">
+            <ul class="layui-tab-title">
+                <li class="layui-this">基本信息</li>
+                <li>学术经历</li>
+                <li>技能标签</li>
+                <li>账号安全</li>
+            </ul>
+            <div class="layui-tab-content">
+                <!-- 基本信息 -->
+                <div class="layui-tab-item layui-show">
+                    <form class="layui-form" lay-filter="basicForm">
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">用户名</label>
+                            <div class="layui-input-block">
+                                <input type="text" name="username" v-model="userInfo.bozhuhao || userInfo.yonghuming" disabled class="layui-input" placeholder="用户名">
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">姓名</label>
+                            <div class="layui-input-block">
+                                <input type="text" name="name" v-model="userInfo.bozhuming || userInfo.xingming" class="layui-input" placeholder="请输入姓名">
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">个人简介</label>
+                            <div class="layui-input-block">
+                                <textarea name="bio" v-model="userInfo.bio" class="layui-textarea" placeholder="介绍一下自己吧..."></textarea>
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">研究兴趣</label>
+                            <div class="layui-input-block">
+                                <input type="text" name="research_interests" v-model="userInfo.research_interests" class="layui-input" placeholder="如：机器学习, 自然语言处理, 数据库优化">
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">GitHub</label>
+                            <div class="layui-input-block">
+                                <input type="text" name="github_url" v-model="userInfo.github_url" class="layui-input" placeholder="https://github.com/yourusername">
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">个人博客</label>
+                            <div class="layui-input-block">
+                                <input type="text" name="blog_url" v-model="userInfo.blog_url" class="layui-input" placeholder="https://yourblog.com">
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <div class="layui-input-block">
+                                <button type="button" class="layui-btn" @click="saveBasicInfo">保存修改</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- 学术经历 -->
+                <div class="layui-tab-item">
+                    <h3 style="margin-bottom:20px;color:var(--text-primary)">
+                        <i class="layui-icon layui-icon-read" style="color:var(--primary-color)"></i> 教育经历
+                    </h3>
+                    <div class="timeline">
+                        <div class="timeline-item" v-for="(exp, index) in educationList" :key="'edu'+index">
+                            <div class="timeline-header">
+                                <div>
+                                    <div class="timeline-title">{{ exp.institution }}</div>
+                                    <div class="timeline-subtitle">{{ exp.degree }} · {{ exp.major }}</div>
+                                </div>
+                                <span class="timeline-date">{{ formatDate(exp.startDate) }} - {{ exp.isCurrent ? '至今' : formatDate(exp.endDate) }}</span>
+                            </div>
+                            <div class="timeline-content">{{ exp.description }}</div>
+                        </div>
+                    </div>
+                    <button class="add-btn" @click="addExperience('education')">
+                        <i class="layui-icon layui-icon-add-1"></i> 添加教育经历
+                    </button>
+                    
+                    <h3 style="margin:30px 0 20px;color:var(--text-primary)">
+                        <i class="layui-icon layui-icon-component" style="color:var(--primary-color)"></i> 工作/科研经历
+                    </h3>
+                    <div class="timeline">
+                        <div class="timeline-item" v-for="(exp, index) in workList" :key="'work'+index">
+                            <div class="timeline-header">
+                                <div>
+                                    <div class="timeline-title">{{ exp.institution }}</div>
+                                    <div class="timeline-subtitle">{{ exp.position }}</div>
+                                </div>
+                                <span class="timeline-date">{{ formatDate(exp.startDate) }} - {{ exp.isCurrent ? '至今' : formatDate(exp.endDate) }}</span>
+                            </div>
+                            <div class="timeline-content">{{ exp.description }}</div>
+                        </div>
+                    </div>
+                    <button class="add-btn" @click="addExperience('work')">
+                        <i class="layui-icon layui-icon-add-1"></i> 添加工作/科研经历
+                    </button>
+                </div>
+
+                <!-- 技能标签 -->
+                <div class="layui-tab-item">
+                    <div class="layui-row layui-col-space20">
+                        <div class="layui-col-md6">
+                            <div class="skill-section" v-for="(skills, category) in groupedSkills" :key="category">
+                                <div class="skill-category">{{ getCategoryName(category) }}</div>
+                                <div class="skill-tags">
+                                    <div class="skill-tag" v-for="skill in skills" :key="skill.id">
+                                        {{ skill.skillName }}
+                                        <div class="level">
+                                            <span v-for="i in 5" :key="i" :class="{active: i <= skill.proficiency}"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <button class="add-btn" style="margin-top:20px" @click="editSkills">
+                                <i class="layui-icon layui-icon-edit"></i> 编辑技能
+                            </button>
+                        </div>
+                        <div class="layui-col-md6">
+                            <h4 style="margin-bottom:15px;color:var(--text-primary)">技能雷达图</h4>
+                            <div id="skillRadar" class="radar-chart"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 账号安全 -->
+                <div class="layui-tab-item">
+                    <form class="layui-form">
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">原密码</label>
+                            <div class="layui-input-block">
+                                <input type="password" name="oldPassword" v-model="passwordForm.oldPassword" class="layui-input" placeholder="请输入原密码">
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">新密码</label>
+                            <div class="layui-input-block">
+                                <input type="password" name="newPassword" v-model="passwordForm.newPassword" class="layui-input" placeholder="请输入新密码">
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">确认密码</label>
+                            <div class="layui-input-block">
+                                <input type="password" name="confirmPassword" v-model="passwordForm.confirmPassword" class="layui-input" placeholder="请再次输入新密码">
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <div class="layui-input-block">
+                                <button type="button" class="layui-btn layui-btn-danger" @click="changePassword">修改密码</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- 主题切换 -->
+        <div class="theme-toggle" @click="toggleTheme">
+            <i class="layui-icon" :class="isDark ? 'layui-icon-moon' : 'layui-icon-light'"></i>
+        </div>
+    </div>
+
+    <script src="../../layui/layui.js"></script>
+    <script src="../../js/vue.js"></script>
+    <script src="../../js/config.js"></script>
+    <script src="../../modules/config.js"></script>
+    <script src="../../js/utils.js"></script>
+    <script>
+        var vue = new Vue({
+            el: '#app',
+            data: {
+                userInfo: {},
+                stats: {},
+                educationList: [],
+                workList: [],
+                skills: [],
+                groupedSkills: {},
+                passwordForm: {
+                    oldPassword: '',
+                    newPassword: '',
+                    confirmPassword: ''
+                },
+                isDark: false,
+                userTable: localStorage.getItem('userTable'),
+                userId: localStorage.getItem('userid')
+            },
+            created() {
+                this.loadUserInfo();
+                this.loadExperiences();
+                this.loadSkills();
+                this.loadStats();
+            },
+            mounted() {
+                layui.use(['element', 'form', 'layer'], function() {
+                    var element = layui.element;
+                    var form = layui.form;
+                });
+            },
+            methods: {
+                loadUserInfo() {
+                    var that = this;
+                    layui.use('http', function() {
+                        var http = layui.http;
+                        http.request(that.userTable + '/info/' + that.userId, 'get', {}, function(res) {
+                            that.userInfo = res.data;
+                        });
+                    });
+                },
+                loadExperiences() {
+                    var that = this;
+                    layui.use('http', function() {
+                        var http = layui.http;
+                        http.request('academicexperience/list', 'get', {
+                            userId: that.userId,
+                            userType: that.userTable
+                        }, function(res) {
+                            var list = res.data || [];
+                            that.educationList = list.filter(e => e.experienceType === 'education');
+                            that.workList = list.filter(e => e.experienceType === 'work' || e.experienceType === 'research');
+                        });
+                    });
+                },
+                loadSkills() {
+                    var that = this;
+                    layui.use('http', function() {
+                        var http = layui.http;
+                        http.request('userskills/list', 'get', {
+                            userId: that.userId,
+                            userType: that.userTable
+                        }, function(res) {
+                            that.skills = res.data || [];
+                            that.groupSkills();
+                            that.$nextTick(function() {
+                                that.renderRadarChart();
+                            });
+                        });
+                    });
+                },
+                loadStats() {
+                    var that = this;
+                    layui.use('http', function() {
+                        var http = layui.http;
+                        http.request('userfollow/count', 'get', {
+                            userId: that.userId,
+                            userType: that.userTable
+                        }, function(res) {
+                            that.stats = Object.assign({}, that.stats, res.data);
+                        });
+                    });
+                },
+                groupSkills() {
+                    this.groupedSkills = {};
+                    this.skills.forEach(skill => {
+                        if (!this.groupedSkills[skill.skillCategory]) {
+                            this.groupedSkills[skill.skillCategory] = [];
+                        }
+                        this.groupedSkills[skill.skillCategory].push(skill);
+                    });
+                },
+                getCategoryName(category) {
+                    const names = {
+                        'ai': 'AI/机器学习',
+                        'database': '数据库',
+                        'backend': '后端开发',
+                        'frontend': '前端开发',
+                        'tools': '工具/其他'
+                    };
+                    return names[category] || category;
+                },
+                renderRadarChart() {
+                    var chart = echarts.init(document.getElementById('skillRadar'));
+                    var categories = Object.keys(this.groupedSkills);
+                    var data = categories.map(cat => {
+                        var skills = this.groupedSkills[cat];
+                        var avg = skills.reduce((sum, s) => sum + s.proficiency, 0) / skills.length;
+                        return avg;
+                    });
+                    
+                    var option = {
+                        radar: {
+                            indicator: categories.map(cat => ({
+                                name: this.getCategoryName(cat),
+                                max: 5
+                            })),
+                            shape: 'polygon',
+                            splitNumber: 5,
+                            axisLine: { lineStyle: { color: '#ddd' } },
+                            splitLine: { lineStyle: { color: '#eee' } }
+                        },
+                        series: [{
+                            type: 'radar',
+                            data: [{
+                                value: data,
+                                name: '技能水平',
+                                areaStyle: {
+                                    color: 'rgba(38, 155, 158, 0.3)'
+                                },
+                                lineStyle: {
+                                    color: '#269b9e'
+                                },
+                                itemStyle: {
+                                    color: '#269b9e'
+                                }
+                            }]
+                        }]
+                    };
+                    chart.setOption(option);
+                },
+                formatDate(date) {
+                    if (!date) return '';
+                    return date.substring(0, 7);
+                },
+                saveBasicInfo() {
+                    var that = this;
+                    layui.use(['http', 'layer'], function() {
+                        var http = layui.http;
+                        var layer = layui.layer;
+                        http.request(that.userTable + '/update', 'post', that.userInfo, function(res) {
+                            layer.msg('保存成功', {icon: 1});
+                        });
+                    });
+                },
+                addExperience(type) {
+                    layui.use('layer', function() {
+                        var layer = layui.layer;
+                        layer.msg('添加' + (type === 'education' ? '教育' : '工作') + '经历功能开发中...', {icon: 0});
+                    });
+                },
+                editSkills() {
+                    layui.use('layer', function() {
+                        var layer = layui.layer;
+                        layer.msg('技能编辑功能开发中...', {icon: 0});
+                    });
+                },
+                editProfile() {
+                    // 滚动到基本信息表单
+                },
+                uploadAvatar(e) {
+                    layui.use('layer', function() {
+                        var layer = layui.layer;
+                        layer.msg('头像上传功能开发中...', {icon: 0});
+                    });
+                },
+                changePassword() {
+                    var that = this;
+                    if (this.passwordForm.newPassword !== this.passwordForm.confirmPassword) {
+                        layui.use('layer', function() {
+                            layui.layer.msg('两次密码不一致', {icon: 2});
+                        });
+                        return;
+                    }
+                    layui.use(['http', 'layer'], function() {
+                        var http = layui.http;
+                        var layer = layui.layer;
+                        http.request(that.userTable + '/resetPass', 'post', {
+                            oldPassword: that.passwordForm.oldPassword,
+                            newPassword: that.passwordForm.newPassword
+                        }, function(res) {
+                            layer.msg('密码修改成功', {icon: 1});
+                            that.passwordForm = { oldPassword: '', newPassword: '', confirmPassword: '' };
+                        });
+                    });
+                },
+                toggleTheme() {
+                    this.isDark = !this.isDark;
+                    document.body.classList.toggle('dark-mode', this.isDark);
+                    localStorage.setItem('theme', this.isDark ? 'dark' : 'light');
+                }
+            }
+        });
+    </script>
+</body>
+</html>
